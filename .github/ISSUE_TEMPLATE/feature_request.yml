@@ -1,0 +1,15 @@
+name: 要望 / Feature request
+description: 欲しい部品・型・コマンド
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: したいこと / What you want to do
+      description: どんな説明を、誰に向けて図にしたいか
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: 今はどうしているか / Current workaround

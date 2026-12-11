@@ -1,0 +1,25 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: マニフェストが JSON として読める
+        run: |
+          python3 -m json.tool .claude-plugin/plugin.json > /dev/null
+          python3 -m json.tool .claude-plugin/marketplace.json > /dev/null
+      - name: 道具が Python として読める
+        run: python3 -m py_compile skills/zukai/scripts/*.py
+      - name: 見本帳を作って点検する（✕ が 0 件）
+        run: |
+          python3 skills/zukai/scripts/gallery.py "$RUNNER_TEMP/gallery.html"
+          python3 skills/zukai/scripts/check_explainer.py "$RUNNER_TEMP/gallery.html"

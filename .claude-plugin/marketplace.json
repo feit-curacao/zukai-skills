@@ -1,0 +1,11 @@
+{
+  "name": "zukai",
+  "owner": { "name": "feit-curacao" },
+  "plugins": [
+    {
+      "name": "zukai",
+      "source": "./",
+      "description": "文字が少なく余白の広い「図解の説明ページ」を作る（/zukai:make・/zukai:setup・/zukai:preset・/zukai:icon・/zukai:check・/zukai:parts・/zukai:help）"
+    }
+  ]
+}

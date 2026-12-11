@@ -1,0 +1,25 @@
+name: 不具合 / Bug
+description: 動かない・崩れる・思った図にならない
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 何が起きたか / What happened
+      description: 打ったコマンドと、起きたこと。撮った絵があれば貼る
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: どうなってほしかったか / Expected
+  - type: input
+    id: version
+    attributes:
+      label: zukai の版 / Version
+      description: "/plugin の画面か .claude-plugin/plugin.json の version"
+  - type: input
+    id: env
+    attributes:
+      label: 動かした所 / Environment
+      description: "例: Windows の WSL・macOS、Claude Code の版、ブラウザー"
