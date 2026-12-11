@@ -1,6 +1,6 @@
 {
   "name": "zukai",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "文字が少なく余白の広い「図解の説明ページ」を作る。ソースの直し方・データの流れ・DB の変更・比べ・仕様書・報告書・手順書・質問書などを、図とイラストで一目でわかる 1 枚の HTML にする。/zukai:make で作り、/zukai:setup で案件に、/zukai:preset で読む人ごとの見せ方を保存して選び、/zukai:icon で絵を増やす。",
   "author": {
     "name": "feit-curacao",

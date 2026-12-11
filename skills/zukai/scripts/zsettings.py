@@ -102,16 +102,29 @@ def list_presets(project_settings=None):
     return out
 
 
-def find_preset(name, project_settings=None):
-    """名前でプリセットを探す。ぴったり → 前方一致 → 部分一致の順で 1 つに決まれば返す。[(候補)…] も返す。"""
+def find_preset(name, project_settings=None, exact=False):
+    """名前でプリセットを探す。ぴったり → 前方一致 → 部分一致の順で 1 つに決まれば返す。[(候補)…] も返す。
+    exact なら、ぴったりだけを数える。"""
     allp = list_presets(project_settings)
-    for test in (lambda n: n == name, lambda n: n.startswith(name), lambda n: name in n):
+    tests = [lambda n: n == name]
+    if not exact:
+        tests += [lambda n: n.startswith(name), lambda n: name in n]
+    for test in tests:
         hit = [p for p in allp if test(p[0])]
         if len(hit) == 1:
             return hit[0], hit
         if len(hit) > 1:
             return None, hit
     return None, []
+
+
+def near_presets(name, project_settings=None):
+    """ぴったりではないが近い名前（片方がもう片方に含まれる）。"""
+    return [p for p in list_presets(project_settings) if p[0] != name and (name in p[0] or p[0] in name)]
+
+
+def _names(ps):
+    return "、".join(f"{p[0]}（{p[1]}）" for p in ps)
 
 
 def main():
@@ -121,6 +134,7 @@ def main():
     ap.add_argument("cmd", choices=["list", "find"])
     ap.add_argument("name", nargs="?", default="")
     ap.add_argument("--dir", default=".", help="案件のフォルダ（ここから上へ .zukai/settings.md を探す）")
+    ap.add_argument("--exact", action="store_true", help="find で、名前がぴったり合うものだけを当たりにする（近い名前は出すだけ）")
     a = ap.parse_args()
     proj = find_project(a.dir)
     if a.cmd == "list":
@@ -133,14 +147,21 @@ def main():
         return 0
     if not a.name:
         sys.exit("名前を書く")
-    hit, cands = find_preset(a.name, proj)
+    hit, cands = find_preset(a.name, proj, exact=a.exact)
     if hit:
         print(hit[2])
         return 0
     if cands:
-        print("候補が 2 つ以上: " + "、".join(c[0] for c in cands))
-    else:
-        print("見つからない。ある名前: " + ("、".join(p[0] for p in list_presets(proj)) or "なし"))
+        print("候補が 2 つ以上: " + _names(cands))
+        return 1
+    if a.exact:
+        near = near_presets(a.name, proj)
+        if near:
+            print(f"ぴったりの名前は無い。近い名前: {_names(near)}")
+            for p in near:
+                print(f"- {p[0]}（{p[1]}）  {p[2]}")
+            return 1
+    print("見つからない。ある名前: " + (_names(list_presets(proj)) or "なし"))
     return 1
 
 
