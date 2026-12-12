@@ -15,6 +15,19 @@ function image(file, alt, logo = false) {
   return `<img${logo ? ' class="logo"' : ''} src="data:image/${format};base64,${data.toString('base64')}" alt="${escape(alt)}">`
 }
 export const logo = (file, alt) => image(file, alt || path.parse(file).name, true)
+export function shot(file, alt, rect) {
+  if (!alt?.trim()) throw Error('画像の代替文を指定してください')
+  let pin = ''
+  if (rect !== undefined) {
+    const fields = rect.split(',')
+    const [x, y, w, h] = fields.map(Number)
+    if (fields.length !== 4 || fields.some(v => !/^\d+(?:\.\d+)?$/.test(v.trim())) ||
+        !w || !h || x + w > 100 || y + h > 100)
+      throw Error('枠の左,上,幅,高さを画像に収まる百分率で指定してください')
+    pin = `<span class="z-pin" aria-hidden="true" style="--x:${x}%;--ypos:${y}%;--w:${w}%;--h:${h}%"><b>1</b></span>`
+  }
+  return `<div class="z-shot">${image(file, alt)}${pin}</div>`
+}
 function evidence(file, opts) {
   const keys = ['case', 'alt', 'expected', 'actual', 'status']
   if (keys.some(key => !opts[key]?.trim())) throw Error('ケース、代替文、期待、実際、判定は省略できません')
@@ -82,8 +95,9 @@ function preview(file, out) {
     <div style="${row}">${boxes}</div></div></header></body></html>\n`)
 }
 
-cli(import.meta.url, ['settings', 'page', 'alt', 'case', 'expected', 'actual', 'status'], [], ([cmd, file, ...rest], opts) => {
+cli(import.meta.url, ['settings', 'page', 'rect', 'alt', 'case', 'expected', 'actual', 'status'], [], ([cmd, file, ...rest], opts) => {
   if (cmd === 'logo') return console.log(logo(file, opts.alt))
+  if (cmd === 'shot') return console.log(shot(file, opts.alt, opts.rect))
   if (cmd === 'evidence') return console.log(evidence(file, opts))
   if (cmd === 'preview') return preview(file, rest[0])
   if (cmd === 'icons') {
@@ -100,7 +114,7 @@ cli(import.meta.url, ['settings', 'page', 'alt', 'case', 'expected', 'actual', '
     if (after !== before) fs.writeFileSync(file, after)
     return console.log('棚の絵', icons.size)
   }
-  if (cmd !== 'list') throw Error('list / apply / logo / evidence / preview / icons')
+  if (cmd !== 'list') throw Error('list / apply / logo / shot / evidence / preview / icons')
   for (const { id, label } of symbols(apply(read(base), icons))) {
     console.log(`#${id}\t${icons.get(id)?.kind || '標準'}\t${label}`)
   }

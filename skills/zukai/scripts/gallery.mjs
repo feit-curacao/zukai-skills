@@ -1,3 +1,4 @@
+import { withPicker } from './palettes.mjs'
 import path from 'node:path'
 import { cli, create, escape, read, root } from './common.mjs'
 import { template } from './page.mjs'
@@ -70,7 +71,7 @@ export function gallery(out, opts = {}) {
 @media print{.find-parts:not([hidden]){display:none}}
 </style>`)
   const bands = []
-  for (const [file, group] of [['parts.md', '基本の部品'], ['parts-dev.md', '開発の説明に使う部品'], ['parts-data.md', '数値と検証の部品']]) {
+  for (const [file, group] of [['parts.md', '基本の部品'], ['parts-dev.md', '開発の説明に使う部品'], ['parts-data.md', '数値と検証の部品'], ['parts-screen.md', '画面と検証の部品']]) {
     const parts = read(path.join(root, 'references', file)).split(/^## (.+)$/m)
     for (let i = 1; i < parts.length; i += 2) {
       const title = escape(parts[i].trim())
@@ -102,7 +103,7 @@ export function gallery(out, opts = {}) {
     <p class="note">使い方は &lt;use href="#名前"/&gt;。新しい絵は個人か案件の棚に SVG で保存できます。</p>
     <div class="icons" role="group" aria-label="絵の見本">${cells.join('')}</div>` })
   const bar = ['自分の側', '相手', '変更点', '気をつける'].map((v, i) => `<div class="sw-${'cmyk'[i]}">${v}<b>${names[i]}</b></div>`)
-  return `${head}<header class="band"><div class="in">${brand}<div class="top"><div>
+  return withPicker(`${head}<header class="band"><div class="in">${brand}<div class="top"><div>
 <h1>図解の部品見本</h1><p class="lead">${count} 種類の図と部品。使いたいものを選べます</p>
 <p class="meta">図中の名称・数値は架空の例です。</p></div>
 <div class="bar" aria-label="色の見方">${bar.join('')}</div></div>
@@ -114,6 +115,6 @@ ${bands.map(b => `<section class="band" id="${b.id}"><div class="in">${b.content
 ${filter}
 </body>
 </html>
-`
+`)
 }
-cli(import.meta.url, ['settings', 'new', 'date'], ['standard'], ([out], opts) => create(out, gallery(out, opts)))
+cli(import.meta.url, ['settings', 'palette', 'new', 'date'], ['standard'], ([out], opts) => create(out, gallery(out, opts)))

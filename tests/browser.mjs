@@ -110,3 +110,62 @@ withBrowser(null, ({ run }) => {
   assert.equal(dump(sample, sampleTest).match(/<body data-sample="([^"]+)"/)?.[1], 'ok')
   console.log('見本帳の検索・完成例の時間切替と差分 OK')
 })
+
+// 開発例と注文画面は外部通信なしで操作できること。
+const scenarioCheck = `<script>
+window.addEventListener('load', () => {
+  const check = (ok, msg) => { if (!ok) throw Error(msg) }
+  try {
+    const pick = document.querySelector('#z-palette')
+    if (pick) {
+      for (const option of [...pick.options].slice(1)) {
+        pick.value = option.value
+        pick.dispatchEvent(new Event('change', { bubbles:true }))
+        check(document.documentElement.dataset.palette === option.value, '配色')
+      }
+      const theme = document.querySelector('#z-theme')
+      theme.value = 'dark'
+      theme.dispatchEvent(new Event('change', { bubbles:true }))
+      check(getComputedStyle(document.documentElement).colorScheme === 'dark', '背景')
+    }
+    const cards = document.querySelectorAll('.z-case')
+    if (cards.length) {
+      check(cards.length === 10, '開発例の数')
+      for (const card of cards) {
+        const summary = card.querySelector('summary')
+        const text = card.querySelector('details>div').textContent
+        check(!card.innerText.includes(text), '詳細が出ている')
+        summary.click()
+        const dialog = document.querySelector('dialog[open]')
+        check(dialog && dialog.innerText.includes(text), 'モーダルの内容')
+        dialog.querySelector('button').click()
+        check(!dialog.open, '閉じない')
+      }
+    } else if (pick) {
+      document.querySelector('.z-view').click()
+      check(document.querySelector('dialog[open] img').naturalWidth === 720 ||
+        document.querySelector('dialog[open] img').src === document.querySelector('.z-shot img').src, '画像')
+      document.querySelector('dialog button').click()
+      document.querySelector('.z-transfer+.playback button:last-of-type').click()
+      check(document.querySelector('.playback output').textContent.includes('未発送2件'), '経路')
+    } else {
+      const orders = () => [...document.querySelectorAll('tbody tr:not([hidden])')].map(row => row.cells[0].textContent)
+      const before = orders()
+      document.querySelector('button').click()
+      check(orders().join() === '#1048,#1046', 'オン')
+      document.querySelector('button').click()
+      check(before.length === 4 && orders().join() === before.join(), 'オフ')
+    }
+    document.body.dataset.demo = 'ok'
+  } catch (e) {
+    document.body.dataset.demo = e.message
+  }
+})
+</script>`
+withBrowser(null, ({ run }) => {
+  for (const file of ['assets/engineering.html', '../../docs/examples/review.html', '../../tools/order-demo.html']) {
+    const html = read(path.join(root, file)).replace('</body>', () => scenarioCheck + '</body>')
+    assert.equal(run(html, ['--dump-dom']).match(/<body data-demo="([^"]+)"/)?.[1], 'ok', file)
+  }
+  console.log('開発例のモーダル、明暗、証跡の拡大、経路、注文の絞り込み OK')
+})

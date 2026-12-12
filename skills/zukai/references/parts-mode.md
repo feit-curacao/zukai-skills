@@ -2,6 +2,11 @@
 
 標準の見本は `assets/gallery.html` を `runtime.md` の「開き方」で案内する。個別の見本は `runtime.md` の手順か `node scripts/gallery.mjs "見本.html" [--settings "プリセット.md"]` で作る。指定した色・ロゴ・絵・動きと、追加の型の一覧を確認する。見本帳の検索欄では見出し・説明・絵の名前・ID から絞り込める。特定の図が目的なら該当する見出しへのリンクを渡す。点検は `check.md`。
 
+## 色と開発の例
+
+- 「配色を見たい」なら `assets/gallery.html` の「配色」「背景」を案内。操作できない環境では `style.md` の6組を一覧で示す。試着は見本の中だけで、設定は変えない。
+- 「開発の例を見たい」なら `assets/engineering.html`。特定のケースなら `engineering.md` の該当例だけを使う。
+
 ## 型を育てる
 
 - `node scripts/zsettings.mjs patterns` で探す。新規は `~/.zukai/patterns/名前.md`、案件限定なら `.zukai/patterns/名前.md`。名前と衝突の扱いは `preset.md` と同じ。同名なら案件優先。個別のアイコンは `icon.md` へ。

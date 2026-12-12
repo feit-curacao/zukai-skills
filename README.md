@@ -6,6 +6,43 @@
 /zukai 出荷通知の自動化を、短縮した時間・処理の流れ・テスト結果で報告書にして
 ```
 
+## 開発の質問に、図で答える
+
+![承認待ちの試算、現行仕様、バグの再現結果、コード差分。判断に必要な情報を表に出し、根拠は開いて読む](docs/images/engineering.png)
+
+[開発の10例をダウンロード](https://github.com/feit-curacao/zukai-skills/raw/refs/heads/main/skills/zukai/assets/engineering.html)　／　[例の選び方](skills/zukai/references/engineering.md)
+
+「この案で実装していい？」「今どう動く？」「バグの結果は？」のように、いつもの言葉で頼めます。詳細は「＋」で開きます。例の数値・コードは架空です。
+
+## 画面の変更とテスト記録
+
+```text
+/zukai ここに追加するボタンを画像に囲みで示して。操作後の画面とテスト結果も添えて
+```
+
+![注文一覧の変更前と変更後。右上の追加位置を枠で強調](docs/images/review.png)
+
+![4件の注文を絞り込み、未発送の2件を表示するアニメーション](docs/images/flow.gif)
+
+<details>
+<summary>テスト証跡の見本を見る</summary>
+
+![ダーク表示。テスト番号、操作、期待、実際、判定と操作後の画面](docs/images/evidence.png)
+
+[架空の注文画面](tools/order-demo.html)でスイッチを操作した記録です。未発送のみで2件、解除で4件、0件のケースは未実施です。
+
+</details>
+
+[画面変更とテスト記録をダウンロード](https://github.com/feit-curacao/zukai-skills/raw/refs/heads/main/docs/examples/review.html)　／　[画面・写真の部品](skills/zukai/references/parts-screen.md)
+
+## 配色だけ切り替える
+
+![6組の主色・副色。各組の上段がライト、下段がダーク](docs/images/palettes.png)
+
+`/zukai 今回は青磁と琥珀で、データの流れを図にして`
+
+[配色フォルダ](skills/zukai/palettes)の6組から選べます。見本帳の「配色」と「背景」で試せます。読み手・口調の設定はそのままです。
+
 ## 完成例　出荷通知を自動化
 
 [![出荷確定からメール送信までを30分から2分に短縮した架空の改修報告。出荷、通知登録、送信の順に流れを追えます。](docs/images/shipping.png)](https://github.com/feit-curacao/zukai-skills/raw/refs/heads/main/docs/examples/shipping.html)
@@ -16,9 +53,9 @@ HTML をブラウザーで開いて「再生」「次へ」で通知を追い、
 
 [図とアイコンの見本帳をダウンロード](https://github.com/feit-curacao/zukai-skills/raw/refs/heads/main/skills/zukai/assets/gallery.html)　／　[資料の組み立て方](skills/zukai/references/recipes.md)
 
-- **図と部品 56 種類**　動く通知フロー、時間の内訳、折れ線、目標線、段階ごとの到達人数など
+- **図と部品 62 種類**　動く通知フロー、時間の内訳、折れ線、目標線、段階ごとの到達人数など
 - **アイコン 48 種類**　「通知」「配送」「API」などの言葉でも検索できます
-- **資料の型 17 種類**　改修報告、調査、定期レポート、作業指示など。読み手や会社は固定しません
+- **資料の型 21 種類**　改修報告、調査、定期レポート、作業指示など。読み手や会社は固定しません
 
 ## 迷ったら「ヘルプ」
 

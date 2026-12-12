@@ -855,6 +855,89 @@ svg text{font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif;fill:var(--ink)}
 .z-results .z-open strong,.z-results .z-open svg{color:var(--m)}
 @media print{.z-impact,.z-times,.z-portion,.z-goal,.z-trend,.z-funnel,.z-results{print-color-adjust:exact}}
 
+/* 画面上の座標は画像の原寸比。余白・枠線は座標の外に置く。 */
+.z-pair,.z-proof,.z-steps,.z-findings,.z-screen{margin:var(--gap-fig) 0 0;break-inside:avoid;overflow-wrap:anywhere}
+.z-pair,.z-proof,.z-steps,.z-findings{display:grid;gap:var(--gap-fig);grid-template-columns:repeat(2,minmax(0,1fr))}
+.z-pair figure{margin:0}
+.z-pair figcaption,.z-screen figcaption{display:flex;align-items:center;gap:var(--gap-note);flex-wrap:wrap;font-weight:700}
+.z-pair figcaption{margin-bottom:var(--gap-note)}
+.z-screen figcaption{margin-top:var(--gap-note)}
+.z-pair figcaption b,.z-screen figcaption b,.z-proof figcaption>b{background:var(--ct);color:var(--c);font-size:15px;padding:4px 12px;border-radius:7px;width:fit-content}
+.z-pair figure:first-child b{color:var(--sub);background:var(--card)}
+.z-shot{position:relative;outline:1px solid var(--line);border-radius:10px;max-width:100%}
+.z-shot.portrait{max-width:min(100%,360px);margin-inline:auto}
+.z-shot img{display:block;width:100%;height:auto;border-radius:inherit}
+.z-pin{position:absolute;left:var(--x);top:var(--ypos);width:var(--w);height:var(--h);outline:3px solid var(--m0);border-radius:6px;box-shadow:0 0 0 5px white;pointer-events:none;font-size:15px;line-height:26px;font-weight:700;display:flex;align-items:flex-start;justify-content:flex-start;color:white;}
+.z-pin>b{display:grid;place-items:center;transform:translate(-40%,-45%);min-width:26px;height:26px;background:var(--m0);border-radius:50%;box-shadow:0 0 0 2px white}
+.z-mock{display:flex;justify-content:space-between;align-items:start;padding:var(--gap-fig) 4%;height:176px;background:repeating-linear-gradient(var(--card) 0 31px,var(--line) 31px 32px) bottom / 100% 96px no-repeat}
+.z-mock span{color:var(--c);background:var(--ct);font-weight:700;padding:4px 8px;border-radius:6px;font-size:14px}
+.z-steps,.z-findings{grid-template-columns:repeat(3,minmax(0,1fr));padding:0;list-style:none;counter-reset:step}
+.z-steps li,.z-findings>div{display:grid;align-content:start;gap:var(--gap-note);background:var(--card);border-radius:12px;padding:var(--gap-fig)}
+.z-steps b,.z-findings b{color:var(--c)}
+.z-findings+h3{margin-top:var(--gap-group)}
+.z-findings div:nth-child(2) b{color:var(--m)}
+.z-steps b::before{counter-increment:step;content:counter(step,decimal-leading-zero);margin-right:var(--gap-note);font-variant-numeric:tabular-nums}
+.z-proof{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:var(--gap-group)}
+.z-proof figcaption{display:grid;gap:var(--gap-note)}
+.z-proof strong{font-size:22px}
+.z-proof dl{display:grid;grid-template-columns:auto 1fr;gap:var(--gap-note) var(--gap-fig);margin:0;padding-block:var(--gap-fig);border-block:1px solid var(--line)}
+.z-proof dd{margin:0;font-weight:700}
+.z-proof dt{color:var(--sub)}
+.z-view,.z-dialog button{font:inherit;font-weight:700;color:var(--c);border:1px solid var(--wire);border-radius:8px;background:var(--bg);min-height:44px;padding:6px 14px;cursor:pointer}
+.z-view{margin-top:var(--gap-note);font-size:14px;width:fit-content}
+.z-proof .z-view,.evidence .z-view{grid-column:-2/-1;margin-top:0}
+@media(min-width:761px){.z-proof .z-view{justify-self:end}}
+.z-dialog{width:min(96vw,1360px);max-height:94vh;border:0;border-radius:12px;padding:var(--gap-note);background:var(--bg);color:var(--ink)}
+.z-dialog::backdrop{background:rgb(0 0 0/.68)}
+.z-dialog>div{display:flex;gap:var(--gap-note);position:sticky;top:0;background:var(--bg);padding-bottom:var(--gap-note)}
+.z-dialog img{display:block;max-width:100%;margin:auto}
+.z-dialog img.full{max-width:none}
+.z-transfer+.playback output{font-size:16px;font-weight:700;color:var(--c);margin-left:auto}
+@media screen{
+  .z-transfer .pn:has(+.pa.current),.z-transfer .pa.current+.pn{outline:2px solid var(--c);outline-offset:-2px}
+}
+@media(max-width:760px){
+  .z-pair,.z-proof,.z-steps,.z-findings{grid-template-columns:minmax(0,1fr)}
+  .z-transfer+.playback output{width:100%}
+}
+@media print{.z-view,.z-dialog{display:none}.z-pin{print-color-adjust:exact}}
+
+/* 開発の短い回答。1 件だけでも使える。 */
+.z-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-fig);margin-top:var(--gap-group)}
+.band>.in.z-board{margin-top:0}
+.z-case{display:flex;flex-direction:column;align-items:stretch;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2vw,28px);overflow-wrap:anywhere;break-inside:avoid}
+.z-case>b{color:var(--c);font-size:15px}
+.z-case h2{font-size:clamp(21px,2.1vw,28px);margin-top:var(--gap-note)}
+.z-case .more{margin-top:auto;padding-top:var(--gap-fig)}
+.more.z-detail summary{min-height:44px;color:var(--c)}
+.z-detail summary[aria-haspopup]::before{content:"＋"}
+.z-change,.z-chain,.z-bars,.z-facts{margin-top:var(--gap-fig);font-variant-numeric:tabular-nums}
+.z-change,.z-chain{display:flex;align-items:center;gap:var(--gap-note);text-align:center;font-weight:700}
+.z-change>div,.z-chain span{flex:1;background:var(--card);border-radius:10px;padding:var(--gap-note) 4px}
+.z-change>div:last-child,.z-chain span:last-child{background:var(--ct);color:var(--c)}
+.z-change strong{display:block;font-size:clamp(26px,3vw,38px);line-height:1.35}
+.z-change>span,.z-chain i{font-size:20px;font-style:normal;color:var(--sub)}
+.z-chain span{padding-block:var(--gap-fig)}
+.z-facts{border-collapse:collapse;width:100%}
+.z-facts :is(th,td){padding:8px var(--gap-note);border-bottom:1px solid var(--line);text-align:left}
+.z-facts th{background:var(--card)}
+.z-facts td:last-child{font-weight:700;color:var(--c)}
+.z-change.bad>div:last-child,.z-chain span.bad:last-child,.z-facts td.bad:last-child{background:var(--mt);color:var(--m)}
+.z-bars{display:grid;gap:var(--gap-note)}
+.z-bars div{display:grid;align-items:center;grid-template-columns:auto 1fr 4em;gap:var(--gap-note);font-weight:700}
+.z-bars i{height:22px;background:var(--sub);width:var(--value);border-radius:0 5px 5px 0}
+.z-bars div:last-child i{background:var(--c)}
+.z-dialog.z-info{width:min(92vw,620px);padding:var(--gap-fig);overflow-wrap:anywhere}
+.z-info>div:first-child{justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);margin-bottom:var(--gap-fig)}
+.z-info>div:first-child strong{font-size:20px}
+@media(max-width:880px){.z-board{grid-template-columns:1fr}}
+@media(max-width:520px){.z-chain{gap:4px;font-size:14px}.z-chain i{font-size:16px}}
+@media print{
+  .z-board{display:block}.z-case+.z-case{margin-top:var(--gap-fig)}
+  .z-detail::details-content{content-visibility:visible;display:block}
+  .z-bars,.z-change,.z-chain{print-color-adjust:exact}
+}
+
 #zukai-inspection{position:fixed;bottom:12px;right:12px;z-index:1000;max-width:min(420px,92vw);max-height:45vh;padding:12px 16px;background:var(--ink);color:var(--bg);border-radius:12px;overflow:auto;overflow-wrap:anywhere;font-size:15px}
 #zukai-inspection summary{cursor:pointer;font-weight:700}
 #zukai-inspection ol{padding-left:20px}
@@ -865,8 +948,74 @@ svg text{font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif;fill:var(--ink)}
 .find-parts input{font:inherit;padding:9px 14px;border:1px solid var(--wire);border-radius:10px;color:var(--ink);background:var(--bg);width:min(100%,340px)}
 .icons>div[hidden]{display:none}
 @media print{.find-parts:not([hidden]){display:none}}
+:root[data-palette="print"]{--c:light-dark(#006b9e,#3cb4f0);--ct:light-dark(#e2f2fa,#0f2a3b);--m:light-dark(#b0005e,#ff62ad);--mt:light-dark(#fbe5f0,#3a1529);--c0:#006b9e;--c1:#00679a;--c2:#e2f2fa;--m0:#b0005e}
+:root[data-palette="indigo"]{--c:light-dark(#2b59a8,#91b7ff);--ct:light-dark(#e7eefa,#16233b);--m:light-dark(#b33412,#ff9468);--mt:light-dark(#fbeae3,#3b1c11);--c0:#2b59a8;--c1:#1f4689;--c2:#e7eefa;--m0:#b33412}
+:root[data-palette="forest"]{--c:light-dark(#156a49,#56d59f);--ct:light-dark(#e3f4ec,#10291f);--m:light-dark(#7a3fb0,#cfaffb);--mt:light-dark(#f0e8f9,#2a1a3b);--c0:#156a49;--c1:#155e41;--c2:#e3f4ec;--m0:#7a3fb0}
+:root[data-palette="celadon"]{--c:light-dark(#006962,#55ddc9);--ct:light-dark(#dff5ee,#0d312e);--m:light-dark(#935005,#ffc36c);--mt:light-dark(#fef0d7,#3b290f);--c0:#006962;--c1:#00554b;--c2:#dff5ee;--m0:#935005}
+:root[data-palette="iris"]{--c:light-dark(#6640b2,#c8afff);--ct:light-dark(#f0ebff,#2c204a);--m:light-dark(#00686e,#70dce9);--mt:light-dark(#e1f6f8,#103137);--c0:#6640b2;--c1:#50328e;--c2:#f0ebff;--m0:#00686e}
+:root[data-palette="ink"]{--c:light-dark(#35445a,#b8cbea);--ct:light-dark(#eceff4,#242c39);--m:light-dark(#ae2345,#ff92aa);--mt:light-dark(#fde8ef,#421b2b);--c0:#35445a;--c1:#223347;--c2:#eceff4;--m0:#ae2345}
+.z-picker:not([hidden]){display:flex;align-items:center;gap:var(--gap-note) var(--gap-fig);flex-wrap:wrap;margin-top:var(--gap-fig)}
+.z-picker label{font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center}
+.z-picker select{background:var(--bg);color:var(--ink);font:inherit;border:1px solid var(--wire);border-radius:9px;padding:8px;min-height:44px}
+@media print{.z-picker:not([hidden]){display:none}}
 </style>
 <script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.HTMLDialogElement?.prototype.showModal) return;
+  for (const detail of document.querySelectorAll("details.z-detail")) {
+    const summary = detail.querySelector(":scope > summary");
+    const body = detail.querySelector(":scope > div");
+    if (!summary || !body || detail.open) continue;
+    summary.setAttribute("aria-haspopup", "dialog");
+    summary.addEventListener("click", event => {
+      event.preventDefault();
+      const dialog = document.createElement("dialog");
+      dialog.className = "z-dialog z-info";
+      dialog.setAttribute("aria-label", summary.textContent);
+      dialog.innerHTML = '<div><strong></strong><button type="button">閉じる</button></div>';
+      dialog.querySelector("strong").textContent = summary.textContent;
+      dialog.querySelector("button").onclick = () => dialog.close();
+      dialog.append(body);
+      document.body.append(dialog);
+      const restore = () => {
+        window.removeEventListener("beforeprint", restore);
+        dialog.onclose = null;
+        if (dialog.open) dialog.close();
+        detail.append(body);
+        dialog.remove();
+        summary.focus({preventScroll:true});
+      };
+      dialog.onclose = restore;
+      window.addEventListener("beforeprint", restore);
+      dialog.showModal();
+    });
+  }
+
+  for (const image of document.querySelectorAll(".z-shot > img, .evidence > img")) {
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "z-view";
+    open.textContent = "元画像を拡大";
+    open.setAttribute("aria-label", "元画像を拡大　" + image.alt);
+    (image.closest(".z-shot") || image).after(open);
+    open.addEventListener("click", () => {
+      const dialog = document.createElement("dialog");
+      dialog.className = "z-dialog";
+      dialog.setAttribute("aria-label", image.alt);
+      dialog.innerHTML = '<div><button type="button">閉じる</button><button type="button">原寸</button></div>';
+      const [close, zoom] = dialog.querySelectorAll("button");
+      const copy = new Image();
+      copy.src = image.src;
+      copy.alt = image.alt;
+      dialog.append(copy);
+      close.onclick = () => dialog.close();
+      zoom.onclick = () => { zoom.textContent = copy.classList.toggle("full") ? "全体" : "原寸"; };
+      dialog.onclose = () => dialog.remove();
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+  }
+});
 /* 一度に一つの矢印。JS が使えないときは静止図のまま。 */
 document.addEventListener("DOMContentLoaded", () => {
   const mode = document.documentElement.dataset.motion || "auto";
@@ -895,7 +1044,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const duration = steps.length ? 2200 : loops[0].querySelector("animateMotion")?.getSimpleDuration() * 1000 || 9000;
     // コマ送り時は移動を見せず、現在の矢印だけを強調する。
 
+    const caption = diagram.matches(".z-transfer") && steps.length ? document.createElement("output") : null;
     function paint() {
+      if (caption) {
+        const arrow = steps[pos];
+        const ends = [arrow.previousElementSibling, arrow.nextElementSibling].map(node => node?.querySelector("b")?.textContent || "");
+        if (arrow.matches(".back")) ends.reverse();
+        caption.textContent = ends.join(" → ") + "　" + (arrow.querySelector("b")?.textContent || "");
+      }
       steps.forEach((step, i) => step.classList.toggle("current", pos === i));
       counter.textContent = steps.length ? (pos + 1) + " / " + steps.length : "一周の流れ";
       toggle.textContent = playing ? "一時停止" : finished ? "もう一度" : "再生";
@@ -947,6 +1103,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
     }
+    if (caption) controls.append(caption);
     function reset() {
       stop();
       finished = false;
@@ -1131,12 +1288,15 @@ document.addEventListener("DOMContentLoaded", () => {
 </svg>
 
 <header class="band"><div class="in"><div class="top"><div>
-<h1>図解の部品見本</h1><p class="lead">56 種類の図と部品。使いたいものを選べます</p>
+<h1>図解の部品見本</h1><p class="lead">62 種類の図と部品。使いたいものを選べます</p>
 <p class="meta">図中の名称・数値は架空の例です。</p></div>
 <div class="bar" aria-label="色の見方"><div class="sw-c">自分の側<b>シアン</b></div><div class="sw-m">相手<b>マゼンタ</b></div><div class="sw-y">変更点<b>イエロー</b></div><div class="sw-k">気をつける<b>黒×黄</b></div></div></div>
 <div class="find-parts" hidden><input id="find-part" type="search" aria-label="図と絵を検索" placeholder="図と絵を検索　例：通知、目標、API"><span class="note" role="status" id="found"></span></div>
-</div></header>
-<nav class="nav" aria-label="部品へ移動"><a href="#p48">変更点を一つに絞った流れ</a><a href="#p1">記号</a><a href="#p2">最初の大きな図</a><a href="#p3">手順の流れ</a><a href="#p4">今と直したあと・案の比べ</a><a href="#p5">やりとりの順番（シーケンス図）</a><a href="#p6">画面の部品</a><a href="#p7">場面ごとのカード</a><a href="#p8">フラグ・桁の帯</a><a href="#p9">ファイルの中身</a><a href="#p10">使う列と使わない列</a><a href="#p11">仕分け</a><a href="#p12">数の比べ</a><a href="#p13">気をつける所</a><a href="#p14">直すファイルと、ほかの作業</a><a href="#p15">確かめたこと・質問と答え</a><a href="#p16">新しく足した中身</a><a href="#p17">次にやること</a><a href="#p18">共通の小さな部品</a><a href="#p19">対照表（1 行ずつ比べる）</a><a href="#p20">時系列の比べ（同じ時間の軸に 2 本）</a><a href="#p21">切り替え（同じ形の図を入れ替える）</a><a href="#p22">流れの中の「ここを直す」と拡大</a><a href="#p23">データの流れ（絵つき）</a><a href="#p24">構成図</a><a href="#p25">誰が何をするか</a><a href="#p26">変えるファイル（何を・なぜ）</a><a href="#p27">ソースの差分</a><a href="#p28">呼び出しの木</a><a href="#p29">影響の広がり</a><a href="#p30">原因をたどる</a><a href="#p31">画面の見本</a><a href="#p32">帳票のシート</a><a href="#p33">状態の移り変わり</a><a href="#p34">分かれ道</a><a href="#p35">判定の表・テストの表</a><a href="#p36">表のつながり・表の変更</a><a href="#p37">データの出どころ</a><a href="#p38">行の変化</a><a href="#p39">SQL を絵で</a><a href="#p40">本番の変更の手順</a><a href="#p41">案件の進み具合</a><a href="#p42">いつ・どの順に</a><a href="#p43">予定の帯</a><a href="#p44">決めてほしいこと</a><a href="#p45">2 つの物差しで置く</a><a href="#p46">用語の対応</a><a href="#p47">開くと出る細かいこと</a><a href="#p49">時間短縮をひと目で伝える</a><a href="#p50">出来事をきっかけに動く通知</a><a href="#p51">待ち時間と処理時間の切り替え</a><a href="#p52">全体の内訳を一本の帯で見る</a><a href="#p53">目標線と実績</a><a href="#p54">折れ線で推移を見る</a><a href="#p55">段階ごとの到達人数</a><a href="#p56">テスト結果と未確認の範囲</a><a href="#icons">絵の一覧</a></nav>
+<div class="z-picker" hidden>
+<label>配色 <select id="z-palette"><option value="">元の配色</option><option value="print" data-colors="シアン|マゼンタ|イエロー|黒×黄">印刷の4色</option><option value="indigo" data-colors="藍|朱|イエロー|黒×黄">藍と朱</option><option value="forest" data-colors="緑|紫|イエロー|黒×黄">森と葡萄</option><option value="celadon" data-colors="青磁|琥珀|イエロー|黒×黄">青磁と琥珀</option><option value="iris" data-colors="藤|青緑|イエロー|黒×黄">藤と青緑</option><option value="ink" data-colors="墨|紅|イエロー|黒×黄">墨と紅</option></select></label>
+<label>背景 <select id="z-theme"><option value="">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label>
+</div></div></header>
+<nav class="nav" aria-label="部品へ移動"><a href="#p48">変更点を一つに絞った流れ</a><a href="#p1">記号</a><a href="#p2">最初の大きな図</a><a href="#p3">手順の流れ</a><a href="#p4">今と直したあと・案の比べ</a><a href="#p5">やりとりの順番（シーケンス図）</a><a href="#p6">画面の部品</a><a href="#p7">場面ごとのカード</a><a href="#p8">フラグ・桁の帯</a><a href="#p9">ファイルの中身</a><a href="#p10">使う列と使わない列</a><a href="#p11">仕分け</a><a href="#p12">数の比べ</a><a href="#p13">気をつける所</a><a href="#p14">直すファイルと、ほかの作業</a><a href="#p15">確かめたこと・質問と答え</a><a href="#p16">新しく足した中身</a><a href="#p17">次にやること</a><a href="#p18">共通の小さな部品</a><a href="#p19">対照表（1 行ずつ比べる）</a><a href="#p20">時系列の比べ（同じ時間の軸に 2 本）</a><a href="#p21">切り替え（同じ形の図を入れ替える）</a><a href="#p22">流れの中の「ここを直す」と拡大</a><a href="#p23">データの流れ（絵つき）</a><a href="#p24">構成図</a><a href="#p25">誰が何をするか</a><a href="#p26">変えるファイル（何を・なぜ）</a><a href="#p27">ソースの差分</a><a href="#p28">呼び出しの木</a><a href="#p29">影響の広がり</a><a href="#p30">原因をたどる</a><a href="#p31">画面の見本</a><a href="#p32">帳票のシート</a><a href="#p33">状態の移り変わり</a><a href="#p34">分かれ道</a><a href="#p35">判定の表・テストの表</a><a href="#p36">表のつながり・表の変更</a><a href="#p37">データの出どころ</a><a href="#p38">行の変化</a><a href="#p39">SQL を絵で</a><a href="#p40">本番の変更の手順</a><a href="#p41">案件の進み具合</a><a href="#p42">いつ・どの順に</a><a href="#p43">予定の帯</a><a href="#p44">決めてほしいこと</a><a href="#p45">2 つの物差しで置く</a><a href="#p46">用語の対応</a><a href="#p47">開くと出る細かいこと</a><a href="#p49">時間短縮をひと目で伝える</a><a href="#p50">出来事をきっかけに動く通知</a><a href="#p51">待ち時間と処理時間の切り替え</a><a href="#p52">全体の内訳を一本の帯で見る</a><a href="#p53">目標線と実績</a><a href="#p54">折れ線で推移を見る</a><a href="#p55">段階ごとの到達人数</a><a href="#p56">テスト結果と未確認の範囲</a><a href="#p57">スクリーンショットに追加位置を示す</a><a href="#p58">機能変更を画面で比べる</a><a href="#p59">テスト計画を操作順に並べる</a><a href="#p60">写真とテスト証跡を組にする</a><a href="#p61">調査結果と次の確認を分ける</a><a href="#p62">データの流れを一手ずつ追う</a><a href="#icons">絵の一覧</a></nav>
 <section class="band" id="p48"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>変更点を一つに絞った流れ</h2><p class="note">同じ注文が届いたとき、二重に登録しない仕組み。黄色の枠が変更点。</p><div class="gx"><div class="pipe focus anim" role="img" aria-label="確定時に受付番号を照合し、初回だけ保存する">
   <div class="pn c"><svg viewBox="0 0 30 30"><use href="#win"/></svg><b>注文を確定</b><span class="note">同じ注文を再送</span></div>
   <div class="pa"><b>受付番号</b><i></i><span>送信時</span></div>
@@ -1755,6 +1915,55 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="z-open"><svg aria-hidden="true"><use href="#phone"/></svg><b>端末での受信</b><span class="note">期待 1通 ／ 実機の記録なし</span><strong>未確認</strong></div>
 </div>
 </div></div></section>
+<section class="band" id="p57"><div class="in"><span class="tag">画面と検証の部品</span><h2>スクリーンショットに追加位置を示す</h2><p class="note">番号を振り、枠の外に「何を・何のために」を一行。写真・画面に重ねる枠の座標は左、上、幅、高さの順で画像全体の百分率。複数なら番号と説明を対にする。</p><div class="gx"><figure class="z-screen">
+  <div class="z-shot">
+    <div class="z-mock" role="img" aria-label="注文一覧の右上に空きがある略図"><b>注文一覧</b></div>
+    <span class="z-pin" aria-hidden="true" style="--x:69%;--ypos:6%;--w:29%;--h:27%"><b>1</b></span>
+  </div>
+  <figcaption><b>1　追加案</b>　発送待ちを探せるよう、一覧の右上にスイッチを置く。</figcaption>
+</figure>
+</div></div></section>
+<section class="band" id="p58"><div class="in"><span class="tag">画面と検証の部品</span><h2>機能変更を画面で比べる</h2><p class="note">左右の縮尺とデータをそろえる。未実装のモックは「提案」、実装を撮影した場合は「変更後」と表記。スマホでは上から順に読む。</p><div class="gx"><div class="z-pair">
+  <figure><figcaption><b>変更前</b>全件から目で探す</figcaption>
+    <div class="z-shot"><div class="z-mock" role="img" aria-label="絞り込みのない略図"><b>注文一覧</b></div></div>
+  </figure>
+  <figure><figcaption><b>変更後</b>「未発送のみ」を追加</figcaption>
+    <div class="z-shot"><div class="z-mock" role="img" aria-label="右上にスイッチがある略図"><b>注文一覧</b><span>未発送のみ</span></div></div>
+  </figure>
+</div>
+</div></div></section>
+<section class="band" id="p59"><div class="in"><span class="tag">画面と検証の部品</span><h2>テスト計画を操作順に並べる</h2><p class="note">未実施のテストは条件・操作・期待結果まで。実施後も同じケース番号で照合する。</p><div class="gx"><ol class="z-steps" aria-label="T03 テスト計画・未実施">
+  <li><b>条件</b>全件が発送済み</li>
+  <li><b>操作</b>「未発送のみ」をオン</li>
+  <li><b>期待結果</b>0件と表示し、解除できる</li>
+</ol>
+</div></div></section>
+<section class="band" id="p60"><div class="in"><span class="tag">画面と検証の部品</span><h2>写真とテスト証跡を組にする</h2><p class="note">ケースごとに環境、日時、操作、期待、実際、判定と画像を対応させる。写真なら機種・向き、同じ画面の連続操作なら撮影順も添える。</p><div class="gx"><figure class="z-proof">
+  <figcaption>
+    <strong>T01　絞り込み</strong>
+    <span class="note">略図による記入例</span>
+    <dl><dt>操作</dt><dd>4件の一覧でオン</dd>
+      <dt>期待</dt><dd>未発送の2件だけ</dd>
+      <dt>実際</dt><dd>#1048 と #1046 の2件</dd></dl>
+    <b>判定　合格（例）</b>
+  </figcaption>
+  <div class="z-shot"><div class="z-mock" role="img" aria-label="未発送の2件を示す略図"><b>注文一覧　2件</b><span>未発送のみ</span></div></div>
+</figure>
+</div></div></section>
+<section class="band" id="p61"><div class="in"><span class="tag">画面と検証の部品</span><h2>調査結果と次の確認を分ける</h2><p class="note">判断の根拠に番号を付ける。未確認の範囲や仮説も明示する。原因が不明なら推測で埋めない。</p><div class="gx"><div class="z-findings">
+  <div><b>確認済み</b>T01・T02 で表示は4件 → 2件 → 4件。</div>
+  <div><b>未確認</b>未発送が0件のときの表示。</div>
+  <div><b>次の確認</b>T03 で0件から全件に戻せるか試す。</div>
+</div>
+</div></div></section>
+<section class="band" id="p62"><div class="in"><span class="tag">画面と検証の部品</span><h2>データの流れを一手ずつ追う</h2><p class="note">各矢印に渡すものと処理名を付ける。再生中は送る側と受ける側を囲み、今の経路を下に表示。静止時にも全手順が読める。逆向きなら pa に back を付ける。</p><div class="gx"><div class="pipe focus anim z-route z-transfer">
+  <div class="pn"><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#tbl"/></svg><b>注文一覧</b><span class="note">全4件</span></div>
+  <div class="pa"><b>注文4件</b><i></i><span>状態を確認</span></div>
+  <div class="pn"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#zoom"/></svg><b>絞り込み</b><span class="note">発送済みを除く</span></div>
+  <div class="pa"><b>未発送2件</b><i></i><span>画面に反映</span></div>
+  <div class="pn"><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#win"/></svg><b>表示結果</b><span class="note">#1048・#1046</span></div>
+</div>
+</div></div></section>
 <section class="band" id="icons"><div class="in"><span class="tag">絵</span><h2>48 種類の絵から選ぶ</h2>
     <p class="note">使い方は &lt;use href="#名前"/&gt;。新しい絵は個人か案件の棚に SVG で保存できます。</p>
     <div class="icons" role="group" aria-label="絵の見本"><div><svg viewBox="0 0 52 66" aria-hidden="true"><use href="#paper"/></svg><code class="p">#paper</code><span>紙・ファイル</span></div><div><svg viewBox="0 0 80 58" aria-hidden="true"><use href="#folder"/></svg><code class="p">#folder</code><span>フォルダ</span></div><div><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#gear"/></svg><code class="p">#gear</code><span>処理・取り込み（歯車）</span></div><div><svg viewBox="0 0 64 70" aria-hidden="true"><use href="#db"/></svg><code class="p">#db</code><span>DB</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#clock"/></svg><code class="p">#clock</code><span>時計・定期</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#disk"/></svg><code class="p">#disk</code><span>保存</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pen"/></svg><code class="p">#pen</code><span>書く・直す</span></div><div><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#mon"/></svg><code class="p">#mon</code><span>画面つきの PC（大きい絵）</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#win"/></svg><code class="p">#win</code><span>画面・ウィンドウ</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#tbl"/></svg><code class="p">#tbl</code><span>表（テーブル）</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#vw"/></svg><code class="p">#vw</code><span>ビュー</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#dw"/></svg><code class="p">#dw</code><span>画面の一覧</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#xls"/></svg><code class="p">#xls</code><span>Excel・表計算</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#key"/></svg><code class="p">#key</code><span>鍵・キー</span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#funnel"/></svg><code class="p">#funnel</code><span>絞る</span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#sort"/></svg><code class="p">#sort</code><span>並べる</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#person"/></svg><code class="p">#person</code><span>人</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#pc"/></svg><code class="p">#pc</code><span>PC</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#srv"/></svg><code class="p">#srv</code><span>サーバー</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#zoom"/></svg><code class="p">#zoom</code><span>虫めがね・拡大</span></div><div><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#queue"/></svg><code class="p">#queue</code><span>キュー・待ち行列</span></div><div><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#test"/></svg><code class="p">#test</code><span>テスト・検証</span></div><div><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#branch"/></svg><code class="p">#branch</code><span>分岐・変更</span></div><div><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#photo"/></svg><code class="p">#photo</code><span>画像・撮影記録</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#phone"/></svg><code class="p">#phone</code><span>スマートフォン</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#mail"/></svg><code class="p">#mail</code><span>メール</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#bell"/></svg><code class="p">#bell</code><span>通知</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#chat"/></svg><code class="p">#chat</code><span>相談・コメント</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#team"/></svg><code class="p">#team</code><span>チーム</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#calendar"/></svg><code class="p">#calendar</code><span>予定・期日</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#parcel"/></svg><code class="p">#parcel</code><span>荷物・商品</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#truck"/></svg><code class="p">#truck</code><span>配送・出荷</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#shop"/></svg><code class="p">#shop</code><span>店舗</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#cart"/></svg><code class="p">#cart</code><span>カート・購入</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#card"/></svg><code class="p">#card</code><span>決済</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#pin"/></svg><code class="p">#pin</code><span>場所・拠点</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#cloud"/></svg><code class="p">#cloud</code><span>クラウド</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#api"/></svg><code class="p">#api</code><span>API・接続</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#sync"/></svg><code class="p">#sync</code><span>同期・再試行</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#shield"/></svg><code class="p">#shield</code><span>保護・承認</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#bug"/></svg><code class="p">#bug</code><span>不具合</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#rocket"/></svg><code class="p">#rocket</code><span>公開・リリース</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#chart"/></svg><code class="p">#chart</code><span>推移・分析</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#target"/></svg><code class="p">#target</code><span>目標</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#book"/></svg><code class="p">#book</code><span>資料・手順書</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#budget"/></svg><code class="p">#budget</code><span>費用・予算</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#timer"/></svg><code class="p">#timer</code><span>所要時間</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#checklist"/></svg><code class="p">#checklist</code><span>確認項目</span></div></div></div></section>
@@ -1787,6 +1996,29 @@ document.addEventListener("DOMContentLoaded", () => {
   box.parentElement.hidden = false
   box.addEventListener('input', update)
   update()
+})()
+</script>
+<script>
+(() => {
+  const picker = document.querySelector('.z-picker')
+  const palette = picker.querySelector('#z-palette')
+  const mode = picker.querySelector('#z-theme')
+  const doc = document.documentElement
+  const labels = [...document.querySelectorAll('header .bar b')]
+  const initial = labels.map(label => label.textContent)
+  palette.value = ""
+  mode.value = doc.dataset.theme || ''
+  function repaint() {
+    if (mode.value) doc.dataset.theme = mode.value
+    else delete doc.dataset.theme
+    if (palette.value) doc.dataset.palette = palette.value
+    else delete doc.dataset.palette
+    const names = palette.selectedOptions[0].dataset.colors?.split('|') || initial
+    labels.forEach((label, index) => { label.textContent = names[index] })
+  }
+  picker.hidden = false
+  picker.addEventListener('change', repaint)
+  repaint()
 })()
 </script>
 </body>

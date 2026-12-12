@@ -1,3 +1,4 @@
+import { palette } from './palettes.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { homedir } from 'node:os'
@@ -37,6 +38,11 @@ export function settings(out, presets = [], standard = false) {
     const text = read(file)
     const value = key => field(text, key)
     const relative = key => path.resolve(path.dirname(file), expand(value(key)))
+    if (value('配色')) {
+      const choice = palette(value('配色'))
+      config.css.push(choice.css)
+      config.names = choice.names
+    }
     const css = text.match(/^```css[ \t]*\n([\s\S]*?)^```/m)?.[1].replace(/\/\*[\s\S]*?\*\//g, '').trim()
     if (css) {
       if (/<\/style|@import|url\s*\(/i.test(css)) throw Error('テーマには色や余白の指定だけを使ってください')
