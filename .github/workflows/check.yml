@@ -23,3 +23,10 @@ jobs:
         run: |
           python3 skills/zukai/scripts/gallery.py "$RUNNER_TEMP/gallery.html"
           python3 skills/zukai/scripts/check_explainer.py "$RUNNER_TEMP/gallery.html"
+      - name: 設定・画像・点検の回帰テスト
+        run: python3 -m unittest discover -s tests -v
+      - name: Chrome で図の操作とレイアウトを点検する
+        run: |
+          python3 tests/browser.py "$RUNNER_TEMP/gallery.html"
+          python3 skills/zukai/scripts/snap.py "$RUNNER_TEMP/gallery.html" --out "$RUNNER_TEMP/light" --widths 1280,400 --max-tiles 2
+          python3 skills/zukai/scripts/snap.py "$RUNNER_TEMP/gallery.html" --out "$RUNNER_TEMP/dark" --widths 1280 --dark --max-tiles 2

@@ -12,6 +12,8 @@
   一覧: 区切りの見出し（＝目次。これだけ読んで話が通じるか確かめる）と、区切りごとの字数
 """
 import argparse
+import base64
+import binascii
 import pathlib
 import re
 import sys
@@ -31,7 +33,7 @@ GRAPHIC_CLASSES = {
     "mbox", "out", "checks", "ask", "scroll",
     # parts-dev.md の部品
     "cmp", "tcmp", "flip", "zm", "pipe", "arch", "lanes", "chl", "diff", "tree", "ring", "cause", "shot", "win",
-    "sheet", "stm", "dec", "mx", "er", "trace", "dt", "qry", "run", "stage", "time", "gantt", "choose", "quad", "gloss", "icons",
+    "evidence", "sheet", "stm", "dec", "mx", "er", "trace", "dt", "qry", "run", "stage", "time", "gantt", "choose", "quad", "gloss", "icons",
 }
 
 
@@ -61,10 +63,26 @@ class Checker(HTMLParser):
         self.long_limit = 90
         self.inline_space = []   # style= で余白を足した行（図の SVG の中は除く）
 
+    def check_image(self, attrs, line):
+        if not (attrs.get("alt") or "").strip():
+            self.errors.append(f"{line} 行: 画像の代替文が無い")
+        src = attrs.get("src") or ""
+        prefix, _, payload = src.partition(",")
+        if not re.fullmatch(r"data:image/(?:png|jpeg|webp|svg\+xml);base64", prefix):
+            self.errors.append(f"{line} 行: 画像を埋め込む（外部 URL・ローカルパス不可）")
+            return
+        try:
+            if not base64.b64decode(payload, validate=True):
+                raise ValueError()
+        except (ValueError, binascii.Error):
+            self.errors.append(f"{line} 行: 埋め込んだ画像のデータが空か不正")
+
     # ---- タグ ----
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         line = self.getpos()[0]
+        if tag == "img":
+            self.check_image(a, line)
         if "id" in a and a["id"]:
             if a["id"] in self.ids:
                 self.errors.append(f"{line} 行: id「{a['id']}」が 2 つある（{self.ids[a['id']]} 行にも）")
@@ -108,6 +126,8 @@ class Checker(HTMLParser):
         # <path .../> など。開いて閉じたことにする
         a = dict(attrs)
         line = self.getpos()[0]
+        if tag == "img":
+            self.check_image(a, line)
         if "id" in a and a["id"]:
             if a["id"] in self.ids:
                 self.errors.append(f"{line} 行: id「{a['id']}」が 2 つある")
@@ -140,6 +160,8 @@ class Checker(HTMLParser):
                 self.errors.append(f"{line} 行: </{tag}> に対応する開きタグが無い（いま開いているのは <{self.stack[-1][0]}>）")
                 return
         t = self.stack.pop()
+        if tag in ("section", "header"):
+            self.cur = None
         if tag in ("style", "script"):
             self.in_skip -= 1
         if tag == "svg":
@@ -159,7 +181,7 @@ class Checker(HTMLParser):
     def handle_data(self, data):
         if self.in_skip:
             return
-        if self.stack and self.stack[-1][0] == "title":
+        if not self.svg_depth and self.stack and self.stack[-1][0] == "title":
             self.title += data
             return
         if self.svg_depth:
@@ -174,7 +196,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("html")
     ap.add_argument("--long", type=int, default=90, help="長い文とみなす字数（空白を除く）。既定 90")
-    ap.add_argument("--dense", type=int, default=800, help="文字が多い区切りとみなす字数（図のラベルを除く）。既定 800")
+    ap.add_argument("--dense", type=int, default=300, help="文字が多い区切りとみなす字数（図のラベルを除く）。既定 300")
     ap.add_argument("--settings", action="append", default=[],
                     help="設定・プリセットのファイル（何度でも）。案件の .zukai/settings.md はページのフォルダから上へ探して自動で足す")
     a = ap.parse_args()
@@ -188,7 +210,7 @@ def main():
     for t in c.stack:
         c.errors.append(f"{t[1]} 行: <{t[0]}> が最後まで閉じていない")
 
-    if not re.search(r"<title>[^<]+</title>", src):
+    if not c.title.strip():
         c.errors.append("<title> が無い")
     if "viewport" not in c.meta:
         c.errors.append('<meta name="viewport"> が無い（スマホで崩れる）')

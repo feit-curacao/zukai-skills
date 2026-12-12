@@ -46,6 +46,27 @@ def logo(path, alt):
     return f'<img class="logo" src="data:{mime};base64,{data}" alt="{html.escape(alt or p.stem)}">'
 
 
+def evidence(path, case, alt, expected, actual, status):
+    """確認済みの静止画をケース単位で埋め込む。判定は入力値をそのまま使う。"""
+    data = pathlib.Path(path).expanduser().read_bytes()
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        mime = "png"
+    elif data.startswith(b"\xff\xd8\xff"):
+        mime = "jpeg"
+    elif data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        mime = "webp"
+    else:
+        raise ValueError("テスト画像は PNG / JPEG / WebP を指定してください")
+    values = [case, alt, expected, actual, status]
+    if any(not value.strip() for value in values):
+        raise ValueError("ケース、代替文、期待、実際、判定は省略できません")
+    case, alt, expected, actual, status = map(html.escape, values)
+    payload = base64.b64encode(data).decode("ascii")
+    return (f'<figure class="evidence"><figcaption><b>{case}</b><strong>{status}</strong>'
+            f'<span>期待　{expected}</span><span>実際　{actual}</span></figcaption>'
+            f'<img src="data:image/{mime};base64,{payload}" alt="{alt}"></figure>')
+
+
 def safe_id(name):
     return re.sub(r"[^A-Za-z0-9_-]+", "-", name).strip("-").lower() or "icon"
 
@@ -75,14 +96,12 @@ def to_symbol(p):
 
 def shelves(page=None, settings=()):
     """[(棚の名前, フォルダ)]（あとのものが勝つ順）"""
-    proj = None
-    if page:
-        proj = zsettings.find_project(pathlib.Path(page).resolve().parent)
-    proj = proj or zsettings.find_project(pathlib.Path.cwd())
-    out = [("自分", pathlib.Path("~/.zukai/icons").expanduser())]
-    if proj:
-        out.append(("案件", proj.parent / "icons"))
-    conf = zsettings.read([proj, *settings])
+    folder = zsettings.project_dir(pathlib.Path(page).resolve().parent) if page else None
+    folder = folder or zsettings.project_dir(".")
+    out = [("自分", pathlib.Path.home() / ".zukai" / "icons")]
+    if folder:
+        out.append(("案件", folder / "icons"))
+    conf = zsettings.read([folder / "settings.md" if folder else None, *settings])
     for d in conf["icons"]:
         out.append(("設定・プリセット", d))
     return out
@@ -166,6 +185,10 @@ def main():
     p = sub.add_parser("list")
     p.add_argument("--page")
     p.add_argument("--settings", action="append", default=[])
+    p = sub.add_parser("evidence", help="確認した画像と結果を埋め込む")
+    p.add_argument("file")
+    for key in ("case", "alt", "expected", "actual", "status"):
+        p.add_argument("--" + key, required=True)
     p = sub.add_parser("logo")
     p.add_argument("file")
     p.add_argument("--alt", default="")
@@ -184,6 +207,11 @@ def main():
         listing(a.page, a.settings)
     elif a.cmd == "preview":
         preview(a.svg, a.out)
+    elif a.cmd == "evidence":
+        try:
+            print(evidence(a.file, a.case, a.alt, a.expected, a.actual, a.status))
+        except (ValueError, OSError) as exc:
+            ap.error(str(exc))
     elif a.cmd == "logo":
         print(logo(a.file, a.alt))
     else:

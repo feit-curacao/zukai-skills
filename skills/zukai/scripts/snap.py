@@ -217,6 +217,7 @@ def main():
         r = browser.run([f"--window-size={max(w, 520)},1000", "--virtual-time-budget=8000", "--dump-dom", browser.url(m)])
         mm = re.search(r'<pre id="__snap">(.*?)</pre>', r.stdout, re.S)
         if not mm:
+            problems += 1
             print(f"== {w}px: 測れなかった（ブラウザーの出力: {r.stderr.strip()[-300:]}）")
             continue
         info = json.loads(html.unescape(mm.group(1)))
@@ -240,11 +241,16 @@ def main():
             page_k = inject(src, theme + f"<style>body{{margin-top:-{k * a.tile}px!important}}</style>")
             t.write_text(frame(page_k, w, a.tile), encoding="utf-8")
             png_arg, got = browser.shot(f"zukai-snap-{w}-{k}.png")
+            if got.exists():
+                got.unlink()
             browser.run([f"--window-size={max(w, 520)},{a.tile}", "--virtual-time-budget=6000", f"--screenshot={png_arg}", browser.url(t)])
             if got.exists():
                 dst = out / f"{stem}-{w}{suffix}-{k + 1}.png"
                 shutil.move(str(got), dst)
                 shots.append(dst)
+            else:
+                problems += 1
+                print(f"  ✕ {w}px の {k + 1} 枚目を撮れなかった")
         if info["H"] > a.tile * a.max_tiles:
             print(f"  （{a.max_tiles} 枚で打ち切り。続きは --max-tiles を増やす）")
         for s in shots:

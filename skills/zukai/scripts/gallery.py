@@ -16,6 +16,9 @@ import pathlib
 import re
 import sys
 
+from page import template
+import zsettings
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = [("parts.md", "基本の部品"), ("parts-dev.md", "開発の説明に使う部品")]
 
@@ -85,7 +88,7 @@ def main():
     ap.add_argument("--date", default="")
     args = ap.parse_args()
 
-    base = (ROOT / "assets" / "base.html").read_text(encoding="utf-8")
+    base, names, brand, shelf = template(args.out, args.settings)
     head = base[: base.index("<header")]
     head = re.sub(r"<title>.*?</title>", "<title>図解の部品見本</title>", head, count=1)
     head = re.sub(
@@ -97,26 +100,7 @@ def main():
         count=1,
     )
     head = re.sub(r"PICTURE 〈[^\n]*", "PICTURE every part of the kit, one band each, the loop figure first", head, count=1)
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import zsettings
-    conf = zsettings.read(args.settings)
-    names = conf["names"] or ["シアン", "マゼンタ", "イエロー", "黒×黄"]
-    extra_css = "\n".join(conf["css"])
-    head = head.replace("</style>", ".gx{margin-top:20px}\n" + (extra_css + "\n" if extra_css else "") + "</style>", 1)
-    # 絵の棚（自分・案件・設定とプリセットの絵のフォルダ）の絵を、絵の束に入れる（同じ名前は置き換え）
-    import assets
-    shelf = assets.shelf_symbols(pathlib.Path(args.out).resolve(), args.settings)
-    head, _, _ = assets.apply_to(head, shelf)
-    brand = ""
-    if conf["logo"] or conf["org"]:
-        img = ""
-        if conf["logo"]:
-            try:
-                img = assets.logo(conf["logo"], conf["org"] or "ロゴ")
-            except SystemExit as e:
-                print(f"注意: {e}（ロゴなしで作る）")
-        brand = (f'<div class="brand{" plate" if conf["plate"] else ""}">{img}'
-                 + (f'<span class="org">{html.escape(conf["org"])}</span>' if conf["org"] else "") + "</div>")
+    head = head.replace("</style>", ".gx{margin-top:var(--gap-fig)}\n</style>", 1)
     loop = base[base.index('<figure class="loop">') : base.index("</figure>") + len("</figure>")]
     loop = strip_brackets(loop)
 
@@ -145,6 +129,17 @@ def main():
                 + f"{inner}</div></section>"
             )
             nav.append(f'<a href="#{sid}">{html.escape(title)}</a>')
+
+    custom = zsettings.patterns()
+    if custom:
+        rows = "".join(
+            f'<div class="chk"><b>{html.escape(name)}</b><span>{html.escape(lead)}</span>'
+            f'<span class="tag">{kind}</span></div>'
+            for name, (kind, lead, _) in custom.items()
+        )
+        bands.append('<section class="band" id="patterns"><div class="in">'
+                     f'<h2>保存した図の型を使う</h2><div class="checks">{rows}</div></div></section>')
+        nav.append('<a href="#patterns">保存した型</a>')
 
     syms = re.findall(r'<symbol id="([^"]+)" viewBox="([^"]+)"', head)
     cells = ""
