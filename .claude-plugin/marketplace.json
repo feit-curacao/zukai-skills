@@ -1,5 +1,6 @@
 {
   "name": "zukai",
+  "description": "調査や改修報告を図で読める HTML にまとめます。/zukai ヘルプ で使い方を選べます。",
   "owner": { "name": "feit-curacao" },
   "plugins": [
     {

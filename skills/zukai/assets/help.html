@@ -53,7 +53,7 @@ section>p{margin-top:var(--gap-note)}
 }
 ul{padding:0;list-style:none}
 .sample{padding:16px 0;border-bottom:1px solid var(--line)}
-.action{flex:1;align-items:baseline;overflow-wrap:anywhere;display:block;user-select:all}
+.action{flex:1;text-wrap:balance;line-break:strict;overflow-wrap:anywhere;display:block;user-select:all}
 code{font:bold 16px ui-monospace,monospace;color:var(--c)}
 .copy{border-radius:8px;border:1px solid var(--line);padding:9px 12px;display:flex;align-items:center;gap:6px;font-size:14px;flex:none;min-height:44px}
 .copy svg{width:17px;height:17px}
@@ -112,7 +112,7 @@ footer{border-top:1px solid var(--line);margin-top:var(--gap-group);padding:20px
 <main>
   <div class="intro">
     <h1>何をしたいですか？</h1>
-    <p>目的を選んで、好きな例をチャットに貼り付けてください。</p>
+    <p>目的を選び、例をチャットに貼り付けます。</p>
     <noscript>Codex CLI・IDE では、例の /zukai を $zukai に置き換えてください。</noscript>
   </div>
   <div class="layout">
@@ -129,7 +129,7 @@ footer{border-top:1px solid var(--line);margin-top:var(--gap-group);padding:20px
     <div class="pages">
       <section id="make" aria-labelledby="make-title">
         <h2 id="make-title">処理の流れを一目でつかむ</h2>
-        <p>直前の話を図にするなら、コマンドだけでも使えます。</p>
+        <p>コマンドだけで、直前の話を図にできます。</p>
         <div class="flow" role="img" aria-label="注文する → 重複を判定 → 初回だけ保存">
           <div class="node"><svg aria-hidden="true"><use href="#doc"/></svg>注文する</div>
           <span class="arrow"></span>
@@ -138,9 +138,9 @@ footer{border-top:1px solid var(--line);margin-top:var(--gap-group);padding:20px
           <div class="node"><svg aria-hidden="true"><use href="#screen"/></svg>初回だけ保存</div>
         </div>
         <ul>
-          <li class="sample"><span class="action"><code>/zukai</code> 注文が保存されるまでを動くフロー図で</span></li>
-          <li class="sample"><span class="action"><code>/zukai</code> さっきの調査を図解して。結論を一番上に</span></li>
-          <li class="sample"><span class="action"><code>/zukai</code> この改修の作業指示書を、手順と完了条件つきで</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> 注文の流れを動く図にして</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> 調査を結論から図解して</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> 手順と完了条件を指示書に</span></li>
         </ul>
       </section>
       <section id="compare" aria-labelledby="compare-title">
@@ -265,7 +265,7 @@ footer{border-top:1px solid var(--line);margin-top:var(--gap-group);padding:20px
     </div>
   </div>
 </main>
-<footer><span>設定やファイルは、チャットで依頼を送るまで変わりません。</span><span id="again">もう一度見るには /zukai ヘルプ</span></footer>
+<footer><span>例を選ぶだけでは設定は変わりません。</span><span id="again">もう一度見るには /zukai ヘルプ</span></footer>
 <script>
 const topics = [...document.querySelectorAll('section')]
 const nav = [...document.querySelectorAll('nav a')]
@@ -319,6 +319,8 @@ for (const li of actions) {
       button.lastChild.textContent = 'コピー済み'
       notice.textContent = 'コピーしました'
     } catch {
+      button.classList.remove('done')
+      button.lastChild.textContent = label
       const range = document.createRange()
       range.selectNodeContents(example)
       const selection = window.getSelection()
