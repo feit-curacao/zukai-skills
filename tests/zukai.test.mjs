@@ -110,6 +110,15 @@ test('タグ・参照・画像・書きかけを検出する', () => {
   assert.equal(errors.filter(e => e.includes('画像')).length, 3)
   for (const word of ['参照先', '不一致', '未記入']) assert.ok(errors.some(e => e.includes(word)))
 })
+test('リンクで配置したスキルからも補助コマンドを実行できる', t => {
+  const { cwd, output } = fixture(t)
+  const link = path.join(cwd, 'linked skill')
+  fs.symlinkSync(root, link, process.platform === 'win32' ? 'junction' : 'dir')
+  const result = spawnSync(process.execPath, [path.join(link, 'scripts/gallery.mjs'), 'linked.html', '--standard'],
+    { cwd, encoding: 'utf8', env: { ...process.env, PATH: '' } })
+  assert.equal(result.status, 0, result.stderr)
+  assert.ok(output('linked.html') === read(path.join(root, 'assets/gallery.html')))
+})
 test('測れなかったら成功扱いしない', { skip: process.platform === 'win32' }, t => {
   const { tool, write } = fixture(t)
   const fake = write('fake-chrome', '#!/bin/sh\nexit 1\n')

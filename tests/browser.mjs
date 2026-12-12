@@ -1,5 +1,6 @@
+import path from 'node:path'
 import assert from 'node:assert/strict'
-import { read, base } from '../skills/zukai/scripts/common.mjs'
+import { read, base, root } from '../skills/zukai/scripts/common.mjs'
 import { withBrowser } from '../skills/zukai/scripts/snap.mjs'
 
 const check = `
@@ -52,10 +53,15 @@ withBrowser(null, ({ run }) => {
     console.log(mode, flags, 'OK')
   }
   // 配布する HTML のみ。ブラウザーから scripts/ も元のファイルも参照できない。
-  const page = read(base).split('<header')[0].replace(/〈[^〉]+〉/g, '例') +
-    '<header><h1>入力を確認する</h1></header></body></html>'
+  const flow = read(path.join(root, 'references/parts-dev.md'))
+    .split('```html\n').find(block => block.startsWith('<div class="pipe focus anim"')).split('```')[0]
+  const page = read(base).split('<header')[0].replace(/〈[^〉]+〉/g, '例')
+    .replace('<html lang="ja">', '<html lang="ja" data-motion="manual">') +
+    '<header class="band"><div class="in"><h1>重複注文を防ぐ</h1>' + flow + '</div></header></body></html>'
   const flags = ['--window-size=1280,900', '--dump-dom']
-  assert.doesNotMatch(run(page, flags), /<details id="zukai-inspection"/)
+  const normal = run(page, flags)
+  assert.doesNotMatch(normal, /<details id="zukai-inspection"/)
+  assert.match(normal, /class="playback"/)
   assert.match(run(page, flags, '#zukai-check'), /<summary>1280px　表示の要確認 0 件<\/summary>/)
   const broken = page.replace('</header>', '<a href="#missing">次の図</a></header>')
   assert.match(run(broken, flags, '#zukai-check'), /<li>画像・参照　参照先なし #missing<\/li>/)
