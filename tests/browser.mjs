@@ -1,13 +1,8 @@
-"""Chrome で見本帳の再生・停止・送りと、動きの設定を確認する。"""
-from pathlib import Path
-import re
-import sys
-import tempfile
+import assert from 'node:assert/strict'
+import { read, base } from '../skills/zukai/scripts/common.mjs'
+import { withBrowser } from '../skills/zukai/scripts/snap.mjs'
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/zukai/scripts"))
-import snap
-
-CHECK = """
+const check = `
 <script>
 window.addEventListener("load", () => {
   const diagrams = document.querySelectorAll(".pipe.anim, .sq.anim, figure.loop");
@@ -47,16 +42,22 @@ window.addEventListener("load", () => {
   }
 });
 </script>
-"""
-browser = snap.find_browser()
-gallery = Path(sys.argv[1]).read_text(encoding="utf-8")
-with tempfile.TemporaryDirectory() as tmp:
-    file = Path(tmp) / "check.html"
-    for mode, flags in [("manual", []), ("manual", ["--force-prefers-reduced-motion"]), ("off", [])]:
-        src = gallery.replace('data-motion="auto"', f'data-motion="{mode}"')
-        file.write_text(snap.inject(src, "", CHECK), encoding="utf-8")
-        r = browser.run([*flags, "--virtual-time-budget=1000", "--dump-dom", browser.url(file)])
-        match = re.search('<body data-test="([^"]*)"', r.stdout)
-        if not match or match[1] != "ok":
-            sys.exit(match[1] if match else r.stderr[-500:] or "測定できません")
-        print(mode, flags, "OK")
+`
+const gallery = read(process.argv[2])
+withBrowser(null, ({ run }) => {
+  for (const [mode, flags] of [['manual', []], ['manual', ['--force-prefers-reduced-motion']], ['off', []]]) {
+    const src = gallery.replace('data-motion="auto"', `data-motion="${mode}"`).replace('</body>', check + '</body>')
+    const dom = run(src, [...flags, '--dump-dom'])
+    assert.equal(dom.match(/<body data-test="([^"]*)"/)?.[1], 'ok')
+    console.log(mode, flags, 'OK')
+  }
+  // 配布する HTML のみ。ブラウザーから scripts/ も元のファイルも参照できない。
+  const page = read(base).split('<header')[0].replace(/〈[^〉]+〉/g, '例') +
+    '<header><h1>入力を確認する</h1></header></body></html>'
+  const flags = ['--window-size=1280,900', '--dump-dom']
+  assert.doesNotMatch(run(page, flags), /<details id="zukai-inspection"/)
+  assert.match(run(page, flags, '#zukai-check'), /<summary>1280px　表示の要確認 0 件<\/summary>/)
+  const broken = page.replace('</header>', '<a href="#missing">次の図</a></header>')
+  assert.match(run(broken, flags, '#zukai-check'), /<li>画像・参照　参照先なし #missing<\/li>/)
+  console.log('HTML 単体での点検 OK')
+})

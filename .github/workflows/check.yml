@@ -15,30 +15,33 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: 新しいコミットの生成 AI 名義を点検する
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: python3 tests/authors.py "$BASE_SHA" "$HEAD_SHA"
-      - name: マニフェストが JSON として読める
+        run: node tests/authors.mjs "$BASE_SHA" "$HEAD_SHA"
+      - name: マニフェストと補助スクリプトの構文を確かめる
         run: |
-          python3 -m json.tool .claude-plugin/plugin.json > /dev/null
-          python3 -m json.tool .claude-plugin/marketplace.json > /dev/null
-      - name: 道具が Python として読める
-        run: python3 -m py_compile skills/zukai/scripts/*.py
+          node -e "require('./.claude-plugin/plugin.json'); require('./.claude-plugin/marketplace.json')"
+          for file in skills/zukai/scripts/*.mjs tests/*.mjs; do node --check "$file"; done
       - name: 見本帳を作って点検する（✕ が 0 件）
         run: |
-          python3 skills/zukai/scripts/gallery.py "$RUNNER_TEMP/gallery.html"
-          python3 skills/zukai/scripts/check_explainer.py "$RUNNER_TEMP/gallery.html"
+          node skills/zukai/scripts/gallery.mjs "$RUNNER_TEMP/gallery.html" --standard
+          node skills/zukai/scripts/check_explainer.mjs "$RUNNER_TEMP/gallery.html"
       - name: 設定・画像・点検の回帰テスト
-        run: python3 -m unittest discover -s tests -v
+        run: node --test tests/*.test.mjs
       - name: Chrome で図の操作とレイアウトを点検する
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y fonts-noto-cjk
-          python3 tests/browser.py "$RUNNER_TEMP/gallery.html"
-          python3 skills/zukai/scripts/snap.py "$RUNNER_TEMP/gallery.html" --out "$RUNNER_TEMP/light" --widths 1280,400 --max-tiles 2
-          python3 skills/zukai/scripts/snap.py "$RUNNER_TEMP/gallery.html" --out "$RUNNER_TEMP/dark" --widths 1280 --dark --max-tiles 2
+          node tests/browser.mjs "$RUNNER_TEMP/gallery.html"
+          node skills/zukai/scripts/snap.mjs "$RUNNER_TEMP/gallery.html" --out "$RUNNER_TEMP/light" --widths 1280,400 --max-tiles 2
+          node skills/zukai/scripts/snap.mjs "$RUNNER_TEMP/gallery.html" --out "$RUNNER_TEMP/dark" --widths 1280 --dark --max-tiles 2
+          node skills/zukai/scripts/snap.mjs "$RUNNER_TEMP/gallery.html" --pdf "$RUNNER_TEMP/print.pdf"
+          test -s "$RUNNER_TEMP/print.pdf"
       - name: 見本帳と表示確認用の画像を保存する
         uses: actions/upload-artifact@v4
         with:

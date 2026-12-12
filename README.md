@@ -1,6 +1,6 @@
 # zukai　ひとことで、図解に。
 
-調査結果、処理の流れ、改修とテスト。長い説明を、短い見出しと図で追える **1 枚の HTML** にまとめます。Claude Code と Codex で使えます。
+調査結果、処理の流れ、改修とテスト。長い説明を、短い見出しと図で追える **1 枚の HTML** にまとめます。Claude Code と Codex で使えます。**図解の作成に Python も Node.js も不要です。**
 
 ```text
 /zukai 今回の変更を、理由・差分・テスト画像つきで報告書にして
@@ -67,7 +67,16 @@
 
 ## 必要なもの
 
-Python 3。撮影と PDF は Chrome・Edge・Chromium のいずれか。ブラウザーが見つからない場合は `ZUKAI_BROWSER` に実行ファイルのパスを設定します。WSL では Windows の Edge も利用できます。標準の HTML は外部フォントや CDN を必要としません。
+| やりたいこと | 使うもの |
+|---|---|
+| 作成・プリセット・アイコン・図の型 | ファイルを読み書きできる Claude Code または Codex |
+| 見本を見る・動かす・表示を点検する・手動で PDF に保存 | ブラウザー |
+| 設定の自動反映・テスト画像の自動埋め込み・ソースの機械点検 | 任意で Node.js 22 以上（npm パッケージ不要） |
+| 自動撮影・PDF の自動出力 | Node.js と Chrome・Edge・Chromium のいずれか |
+
+[標準の見本帳](skills/zukai/assets/gallery.html) はダウンロードしてブラウザーで開けます。0.6 以降の資料は URL の末尾に `#zukai-check` を付けて再読み込みすると、小さい文字やはみ出し、画像とリンクの問題を右下で確認できます。通常の閲覧時や印刷時には表示されません。
+
+補助コマンドを直接使っていた場合は [移行内容](CHANGELOG.md) を参照してください。自動撮影でブラウザーが見つからない場合は `ZUKAI_BROWSER` に実行ファイルのパスを設定できます。WSL では Windows の Edge も使えます。
 
 [変更履歴](CHANGELOG.md) ／ [開発と点検](CLAUDE.md) ／ [貢献方法](CONTRIBUTING.md) ／ [不具合・要望](https://github.com/feit-curacao/zukai-skills/issues) ／ [非公開の報告](SECURITY.md) ／ [MIT](LICENSE)
 

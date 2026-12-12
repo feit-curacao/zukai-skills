@@ -13,7 +13,7 @@ Claude Code のプラグイン zukai（文字が少なく余白の広い図解�
 | `skills/zukai/assets/base.html` | ひな形。部品の CSS と絵（SVG の symbol）は全部ここにある |
 | `skills/zukai/references/` | 作成 `make.md`、型 `recipes.md`、部品 `parts.md`・`parts-dev.md`、見た目と色の組 `style.md` |
 | `docs/images/` | README の絵（見本帳を撮ったもの） |
-| `skills/zukai/scripts/` | 点検 `check_explainer.py`、撮影と PDF `snap.py`、見本帳 `gallery.py`、絵の棚 `assets.py`、設定とプリセット `zsettings.py` |
+| `skills/zukai/scripts/` | 点検 `check_explainer.mjs`、撮影と PDF `snap.mjs`、見本帳 `gallery.mjs`、絵の棚 `assets.mjs`、設定とプリセット `zsettings.mjs` |
 
 ## 決まり
 
@@ -30,18 +30,20 @@ Claude Code のプラグイン zukai（文字が少なく余白の広い図解�
 
 ## 確かめ方
 
+開発時の自動テストは Node.js 22 以上。基本の作成手順はファイルの読み書きで完結させる。部品・ひな形を変えた場合は一時フォルダで作った標準見本を確認し、`skills/zukai/assets/gallery.html` も更新する。個人設定を含めないよう必ず `--standard` を指定する。
+
 ```
-python3 skills/zukai/scripts/gallery.py <一時フォルダ>/gallery.html
-python3 skills/zukai/scripts/check_explainer.py <ページ.html>
-python3 skills/zukai/scripts/snap.py <ページ.html> --out <一時フォルダ>/snap --widths 1280,400
-python3 skills/zukai/scripts/snap.py <ページ.html> --out <一時フォルダ>/snap --widths 1280 --dark
-python3 -m unittest discover -s tests
+node skills/zukai/scripts/gallery.mjs <一時フォルダ>/gallery.html --standard
+node skills/zukai/scripts/check_explainer.mjs <ページ.html>
+node skills/zukai/scripts/snap.mjs <ページ.html> --out <一時フォルダ>/snap --widths 1280,400
+node skills/zukai/scripts/snap.mjs <ページ.html> --out <一時フォルダ>/snap --widths 1280 --dark
+node --test tests/*.test.mjs
 claude plugin validate .
 ```
 
-- snap.py の ✕（はみ出し・小さい文字・同じ段なのにそろわない間）は 0 にする。check_explainer.py の ✕ も 0
+- snap.mjs の ✕（はみ出し・小さい文字・同じ段なのにそろわない間）は 0 にする。check_explainer.mjs の ✕ も 0
 - 撮った絵は Read で目でも見る（PC・スマホ・暗い見た目）
-- GitHub に送ると `.github/workflows/check.yml` が JSON・Python・見本帳の点検を走らせる。Chrome で再生・停止・前後の操作を確かめ、見本帳を計測。各表示の先頭 2 枚を 3 日間保存する
+- GitHub に送ると `.github/workflows/check.yml` が JSON・JavaScript・見本帳の点検を走らせる。Chrome で再生・停止・前後の操作を確かめ、見本帳を計測。各表示の先頭 2 枚を 3 日間保存する
 - ページを 2 つ撮るときは `--out` を分ける（名前が同じになって上書きされることがある）
 
 ## 版を上げて入れ直す
