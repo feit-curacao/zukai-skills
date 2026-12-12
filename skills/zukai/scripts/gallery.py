@@ -122,13 +122,16 @@ def main():
             sid = f"p{n}"
             badge = f'<span class="badge">{html.escape(args.date + " " if args.date else "")}追加</span> ' if is_new else ""
             lead = first_line(body)
-            bands.append(
+            band = (
                 f'<section class="band" id="{sid}"><div class="in">{badge}<span class="tag">{group}</span>'
                 f"<h2>{html.escape(title)}</h2>"
                 + (f'<p class="note">{html.escape(lead)}</p>' if lead else "")
                 + f"{inner}</div></section>"
             )
-            nav.append(f'<a href="#{sid}">{html.escape(title)}</a>')
+            # 最初に、実際に操作できる短い例を見せる。リンク先の番号は維持。
+            index = 0 if 'class="pipe focus anim"' in inner else len(bands)
+            bands.insert(index, band)
+            nav.insert(index, f'<a href="#{sid}">{html.escape(title)}</a>')
 
     custom = zsettings.patterns()
     if custom:
@@ -165,11 +168,11 @@ def main():
         head
         + '<header class="band"><div class="in">' + brand + '<div class="top"><div>'
         + "<h1>図解の部品見本</h1>"
-        + f'<p class="lead">説明ページに使える部品 {n} 種類。中身に合うものを選んで写す</p>'
-        + '<p class="meta">zukai の部品集から作ったページ（例の名前・数は説明のための架空のもの）</p>'
+        + f'<p class="lead">{n} 種類の図と部品。使いたいものを選べます</p>'
+        + '<p class="meta">図中の名称・数値は架空の例です。</p>'
         + '</div><div class="bar" aria-label="色の見方">'
         + f'<div class="sw-c">自分の側<b>{html.escape(names[0])}</b></div><div class="sw-m">相手<b>{html.escape(names[1])}</b></div>'
-        + f'<div class="sw-y">ファイル・変わる所<b>{html.escape(names[2])}</b></div><div class="sw-k">気をつける<b>{html.escape(names[3])}</b></div>'
+        + f'<div class="sw-y">変更点<b>{html.escape(names[2])}</b></div><div class="sw-k">気をつける<b>{html.escape(names[3])}</b></div>'
         + "</div></div></div></header>"
         + '<nav class="nav" aria-label="部品へ移動">' + "".join(nav) + "</nav>"
         + "".join(bands)

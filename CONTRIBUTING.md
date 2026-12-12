@@ -29,4 +29,4 @@ Issues and pull requests are welcome. Run `claude --plugin-dir .` to try your ch
 
 ## コミットの名義
 
-人の共同著者や依存更新 Bot の記録は歓迎します。Claude Code・Codex などを使った場合、エージェントを著者や共同著者に加えないでください。マージ前に著者と `Co-Authored-By` を確認してください。共同著者の行を一律に削除する必要はありません。
+人の共同著者や依存更新 Bot の記録は歓迎します。Claude Code・Codex などを使った場合、エージェントを著者や共同著者に加えないでください。マージ前に著者と `Co-Authored-By` を確認してください。共同著者の行を一律に削除する必要はありません。CI では新規コミットについて、既知の生成 AI のメールアドレスを検出します（`tests/authors.py`）。

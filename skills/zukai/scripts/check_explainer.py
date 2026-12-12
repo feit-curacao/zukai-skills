@@ -202,6 +202,9 @@ def main():
     a = ap.parse_args()
     src = open(a.html, encoding="utf-8").read()
     project = zsettings.find_project(pathlib.Path(a.html).resolve().parent) or zsettings.find_project(pathlib.Path.cwd())
+    for setting in a.settings:
+        if not pathlib.Path(setting).expanduser().is_file():
+            ap.error(f"設定が見つかりません: {setting}")
     conf = zsettings.read([project, *a.settings])
     c = Checker()
     c.long_limit = a.long
