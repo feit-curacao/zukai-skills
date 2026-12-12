@@ -2,7 +2,7 @@ import { cli, decode, read } from './common.mjs'
 import { settings } from './zsettings.mjs'
 import { mime } from './assets.mjs'
 
-const graphics = new Set(`seq two three four panel grid4 six cards fstrip papers paper sched
+const graphics = new Set(`z-change z-chain z-bars z-shot z-pair z-steps z-proof z-findings seq two three four panel grid4 six cards fstrip papers paper sched
   flow bins hb enc cau tiles vs tline steps files sq loop swrow
   mbox out checks ask scroll
   cmp tcmp flip zm pipe arch lanes chl diff tree ring cause shot win
@@ -25,12 +25,18 @@ function checkImage(attrs, fail) {
 export function inspect(src, opts = {}, stop = []) {
   const errors = [], warnings = [], sections = [], stack = [], refs = []
   const ids = new Set(), meta = new Map()
+  let visible = 0
   let title = '', line = 1, text = '', pos = 0
   const tokens = /<!--[\s\S]*?-->|<!doctype[^>]*>|<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<\/?([\w:-]+)(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi
   for (const m of src.matchAll(tokens)) {
     const [raw, skip, name] = m
     const part = src.slice(pos, m.index)
-    if (!stack.some(s => s.tag === 'svg')) text += decode(part).replace(/\s+/g, '')
+    const folded = stack.some(s => s.folded) && !stack.some(s => s.tag === 'summary')
+    if (!stack.some(s => s.tag === 'svg')) {
+      const chunk = decode(part).replace(/\s+/g, '')
+      text += chunk
+      if (!folded) visible += [...chunk].length
+    }
     line += part.split('\n').length - 1
     const at = line
     line += raw.split('\n').length - 1
@@ -49,7 +55,12 @@ export function inspect(src, opts = {}, stop = []) {
       if (item.block && body.length > (opts.long ?? 90) && !stack.some(s => s.block))
         warnings.push(`${item.at} 行　長い文（${body.length} 字）`)
       if (tag === 'h2' && item.section) item.section.title = body
-      if (item.section?.atTag === item) item.section.size = body.length
+      if (item.section?.atTag === item) {
+        item.section.size = body.length
+        item.section.visible = visible - item.initial
+        if (item.brief && item.section.visible > 80)
+          warnings.push(item.at + ' 行　初期表示を短く（' + item.section.visible + ' 字）')
+      }
       continue
     }
     const attrs = Object.create(null)
@@ -76,11 +87,14 @@ export function inspect(src, opts = {}, stop = []) {
     const item = { tag, at, start: text.length, section: stack.at(-1)?.section,
       block: /^(p|li|figcaption|td|th|dd|dt)$/.test(tag) || classes.some(c => blocks.has(c)),
       labelled: attrs['aria-label'] || attrs['aria-hidden'] === 'true' }
-    if (tag === 'section' || tag === 'header') {
+    item.folded = tag === 'details' && !Object.hasOwn(attrs, 'open') && !/\sopen\s*>/i.test(raw)
+    item.brief = classes.includes('z-case')
+    item.initial = visible
+    if (tag === 'section' || tag === 'header' || item.brief) {
       item.section = { at, atTag: item, title: tag === 'header' ? '（ページの頭）' : '（見出しなし）', size: 0 }
       sections.push(item.section)
     }
-    if (item.section && (classes.some(c => graphics.has(c)) || tag === 'table' || tag === 'img' ||
+    if (item.section && !folded && (classes.some(c => graphics.has(c)) || tag === 'table' || tag === 'img' ||
         (tag === 'svg' && attrs['aria-hidden'] !== 'true'))) item.section.graphic = true
     if (!voids.has(tag) && !raw.endsWith('/>')) stack.push(item)
   }
@@ -110,7 +124,7 @@ export function inspect(src, opts = {}, stop = []) {
 
 cli(import.meta.url, ['settings', 'long', 'dense'], [], ([file], opts) => {
   const { errors, warnings, sections } = inspect(read(file), opts, settings(file, opts.settings).stop)
-  for (const s of sections) console.log(s.size, '字', s.graphic ? '図あり' : '図なし', s.title)
+  for (const s of sections) console.log(s.visible, '字（全体', s.size, '字）', s.graphic ? '図あり' : '図なし', s.title)
   for (const warning of warnings) console.log('△', warning)
   for (const error of errors) console.error('✕', error)
   console.log('問題', errors.length, '件　見直し', warnings.length, '件')

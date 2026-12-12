@@ -855,6 +855,89 @@ svg text{font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif;fill:var(--ink)}
 .z-results .z-open strong,.z-results .z-open svg{color:var(--m)}
 @media print{.z-impact,.z-times,.z-portion,.z-goal,.z-trend,.z-funnel,.z-results{print-color-adjust:exact}}
 
+/* 画面上の座標は画像の原寸比。余白・枠線は座標の外に置く。 */
+.z-pair,.z-proof,.z-steps,.z-findings,.z-screen{margin:var(--gap-fig) 0 0;break-inside:avoid;overflow-wrap:anywhere}
+.z-pair,.z-proof,.z-steps,.z-findings{display:grid;gap:var(--gap-fig);grid-template-columns:repeat(2,minmax(0,1fr))}
+.z-pair figure{margin:0}
+.z-pair figcaption,.z-screen figcaption{display:flex;align-items:center;gap:var(--gap-note);flex-wrap:wrap;font-weight:700}
+.z-pair figcaption{margin-bottom:var(--gap-note)}
+.z-screen figcaption{margin-top:var(--gap-note)}
+.z-pair figcaption b,.z-screen figcaption b,.z-proof figcaption>b{background:var(--ct);color:var(--c);font-size:15px;padding:4px 12px;border-radius:7px;width:fit-content}
+.z-pair figure:first-child b{color:var(--sub);background:var(--card)}
+.z-shot{position:relative;outline:1px solid var(--line);border-radius:10px;max-width:100%}
+.z-shot.portrait{max-width:min(100%,360px);margin-inline:auto}
+.z-shot img{display:block;width:100%;height:auto;border-radius:inherit}
+.z-pin{position:absolute;left:var(--x);top:var(--ypos);width:var(--w);height:var(--h);outline:3px solid var(--m0);border-radius:6px;box-shadow:0 0 0 5px white;pointer-events:none;font-size:15px;line-height:26px;font-weight:700;display:flex;align-items:flex-start;justify-content:flex-start;color:white;}
+.z-pin>b{display:grid;place-items:center;transform:translate(-40%,-45%);min-width:26px;height:26px;background:var(--m0);border-radius:50%;box-shadow:0 0 0 2px white}
+.z-mock{display:flex;justify-content:space-between;align-items:start;padding:var(--gap-fig) 4%;height:176px;background:repeating-linear-gradient(var(--card) 0 31px,var(--line) 31px 32px) bottom / 100% 96px no-repeat}
+.z-mock span{color:var(--c);background:var(--ct);font-weight:700;padding:4px 8px;border-radius:6px;font-size:14px}
+.z-steps,.z-findings{grid-template-columns:repeat(3,minmax(0,1fr));padding:0;list-style:none;counter-reset:step}
+.z-steps li,.z-findings>div{display:grid;align-content:start;gap:var(--gap-note);background:var(--card);border-radius:12px;padding:var(--gap-fig)}
+.z-steps b,.z-findings b{color:var(--c)}
+.z-findings+h3{margin-top:var(--gap-group)}
+.z-findings div:nth-child(2) b{color:var(--m)}
+.z-steps b::before{counter-increment:step;content:counter(step,decimal-leading-zero);margin-right:var(--gap-note);font-variant-numeric:tabular-nums}
+.z-proof{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:var(--gap-group)}
+.z-proof figcaption{display:grid;gap:var(--gap-note)}
+.z-proof strong{font-size:22px}
+.z-proof dl{display:grid;grid-template-columns:auto 1fr;gap:var(--gap-note) var(--gap-fig);margin:0;padding-block:var(--gap-fig);border-block:1px solid var(--line)}
+.z-proof dd{margin:0;font-weight:700}
+.z-proof dt{color:var(--sub)}
+.z-view,.z-dialog button{font:inherit;font-weight:700;color:var(--c);border:1px solid var(--wire);border-radius:8px;background:var(--bg);min-height:44px;padding:6px 14px;cursor:pointer}
+.z-view{margin-top:var(--gap-note);font-size:14px;width:fit-content}
+.z-proof .z-view,.evidence .z-view{grid-column:-2/-1;margin-top:0}
+@media(min-width:761px){.z-proof .z-view{justify-self:end}}
+.z-dialog{width:min(96vw,1360px);max-height:94vh;border:0;border-radius:12px;padding:var(--gap-note);background:var(--bg);color:var(--ink)}
+.z-dialog::backdrop{background:rgb(0 0 0/.68)}
+.z-dialog>div{display:flex;gap:var(--gap-note);position:sticky;top:0;background:var(--bg);padding-bottom:var(--gap-note)}
+.z-dialog img{display:block;max-width:100%;margin:auto}
+.z-dialog img.full{max-width:none}
+.z-transfer+.playback output{font-size:16px;font-weight:700;color:var(--c);margin-left:auto}
+@media screen{
+  .z-transfer .pn:has(+.pa.current),.z-transfer .pa.current+.pn{outline:2px solid var(--c);outline-offset:-2px}
+}
+@media(max-width:760px){
+  .z-pair,.z-proof,.z-steps,.z-findings{grid-template-columns:minmax(0,1fr)}
+  .z-transfer+.playback output{width:100%}
+}
+@media print{.z-view,.z-dialog{display:none}.z-pin{print-color-adjust:exact}}
+
+/* 開発の短い回答。1 件だけでも使える。 */
+.z-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-fig);margin-top:var(--gap-group)}
+.band>.in.z-board{margin-top:0}
+.z-case{display:flex;flex-direction:column;align-items:stretch;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2vw,28px);overflow-wrap:anywhere;break-inside:avoid}
+.z-case>b{color:var(--c);font-size:15px}
+.z-case h2{font-size:clamp(21px,2.1vw,28px);margin-top:var(--gap-note)}
+.z-case .more{margin-top:auto;padding-top:var(--gap-fig)}
+.more.z-detail summary{min-height:44px;color:var(--c)}
+.z-detail summary[aria-haspopup]::before{content:"＋"}
+.z-change,.z-chain,.z-bars,.z-facts{margin-top:var(--gap-fig);font-variant-numeric:tabular-nums}
+.z-change,.z-chain{display:flex;align-items:center;gap:var(--gap-note);text-align:center;font-weight:700}
+.z-change>div,.z-chain span{flex:1;background:var(--card);border-radius:10px;padding:var(--gap-note) 4px}
+.z-change>div:last-child,.z-chain span:last-child{background:var(--ct);color:var(--c)}
+.z-change strong{display:block;font-size:clamp(26px,3vw,38px);line-height:1.35}
+.z-change>span,.z-chain i{font-size:20px;font-style:normal;color:var(--sub)}
+.z-chain span{padding-block:var(--gap-fig)}
+.z-facts{border-collapse:collapse;width:100%}
+.z-facts :is(th,td){padding:8px var(--gap-note);border-bottom:1px solid var(--line);text-align:left}
+.z-facts th{background:var(--card)}
+.z-facts td:last-child{font-weight:700;color:var(--c)}
+.z-change.bad>div:last-child,.z-chain span.bad:last-child,.z-facts td.bad:last-child{background:var(--mt);color:var(--m)}
+.z-bars{display:grid;gap:var(--gap-note)}
+.z-bars div{display:grid;align-items:center;grid-template-columns:auto 1fr 4em;gap:var(--gap-note);font-weight:700}
+.z-bars i{height:22px;background:var(--sub);width:var(--value);border-radius:0 5px 5px 0}
+.z-bars div:last-child i{background:var(--c)}
+.z-dialog.z-info{width:min(92vw,620px);padding:var(--gap-fig);overflow-wrap:anywhere}
+.z-info>div:first-child{justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);margin-bottom:var(--gap-fig)}
+.z-info>div:first-child strong{font-size:20px}
+@media(max-width:880px){.z-board{grid-template-columns:1fr}}
+@media(max-width:520px){.z-chain{gap:4px;font-size:14px}.z-chain i{font-size:16px}}
+@media print{
+  .z-board{display:block}.z-case+.z-case{margin-top:var(--gap-fig)}
+  .z-detail::details-content{content-visibility:visible;display:block}
+  .z-bars,.z-change,.z-chain{print-color-adjust:exact}
+}
+
 #zukai-inspection{position:fixed;bottom:12px;right:12px;z-index:1000;max-width:min(420px,92vw);max-height:45vh;padding:12px 16px;background:var(--ink);color:var(--bg);border-radius:12px;overflow:auto;overflow-wrap:anywhere;font-size:15px}
 #zukai-inspection summary{cursor:pointer;font-weight:700}
 #zukai-inspection ol{padding-left:20px}
@@ -862,6 +945,62 @@ svg text{font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif;fill:var(--ink)}
 
 </style>
 <script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.HTMLDialogElement?.prototype.showModal) return;
+  for (const detail of document.querySelectorAll("details.z-detail")) {
+    const summary = detail.querySelector(":scope > summary");
+    const body = detail.querySelector(":scope > div");
+    if (!summary || !body || detail.open) continue;
+    summary.setAttribute("aria-haspopup", "dialog");
+    summary.addEventListener("click", event => {
+      event.preventDefault();
+      const dialog = document.createElement("dialog");
+      dialog.className = "z-dialog z-info";
+      dialog.setAttribute("aria-label", summary.textContent);
+      dialog.innerHTML = '<div><strong></strong><button type="button">閉じる</button></div>';
+      dialog.querySelector("strong").textContent = summary.textContent;
+      dialog.querySelector("button").onclick = () => dialog.close();
+      dialog.append(body);
+      document.body.append(dialog);
+      const restore = () => {
+        window.removeEventListener("beforeprint", restore);
+        dialog.onclose = null;
+        if (dialog.open) dialog.close();
+        detail.append(body);
+        dialog.remove();
+        summary.focus({preventScroll:true});
+      };
+      dialog.onclose = restore;
+      window.addEventListener("beforeprint", restore);
+      dialog.showModal();
+    });
+  }
+
+  for (const image of document.querySelectorAll(".z-shot > img, .evidence > img")) {
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "z-view";
+    open.textContent = "元画像を拡大";
+    open.setAttribute("aria-label", "元画像を拡大　" + image.alt);
+    (image.closest(".z-shot") || image).after(open);
+    open.addEventListener("click", () => {
+      const dialog = document.createElement("dialog");
+      dialog.className = "z-dialog";
+      dialog.setAttribute("aria-label", image.alt);
+      dialog.innerHTML = '<div><button type="button">閉じる</button><button type="button">原寸</button></div>';
+      const [close, zoom] = dialog.querySelectorAll("button");
+      const copy = new Image();
+      copy.src = image.src;
+      copy.alt = image.alt;
+      dialog.append(copy);
+      close.onclick = () => dialog.close();
+      zoom.onclick = () => { zoom.textContent = copy.classList.toggle("full") ? "全体" : "原寸"; };
+      dialog.onclose = () => dialog.remove();
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+  }
+});
 /* 一度に一つの矢印。JS が使えないときは静止図のまま。 */
 document.addEventListener("DOMContentLoaded", () => {
   const mode = document.documentElement.dataset.motion || "auto";
@@ -890,7 +1029,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const duration = steps.length ? 2200 : loops[0].querySelector("animateMotion")?.getSimpleDuration() * 1000 || 9000;
     // コマ送り時は移動を見せず、現在の矢印だけを強調する。
 
+    const caption = diagram.matches(".z-transfer") && steps.length ? document.createElement("output") : null;
     function paint() {
+      if (caption) {
+        const arrow = steps[pos];
+        const ends = [arrow.previousElementSibling, arrow.nextElementSibling].map(node => node?.querySelector("b")?.textContent || "");
+        if (arrow.matches(".back")) ends.reverse();
+        caption.textContent = ends.join(" → ") + "　" + (arrow.querySelector("b")?.textContent || "");
+      }
       steps.forEach((step, i) => step.classList.toggle("current", pos === i));
       counter.textContent = steps.length ? (pos + 1) + " / " + steps.length : "一周の流れ";
       toggle.textContent = playing ? "一時停止" : finished ? "もう一度" : "再生";
@@ -942,6 +1088,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
     }
+    if (caption) controls.append(caption);
     function reset() {
       stop();
       finished = false;

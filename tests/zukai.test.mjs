@@ -73,7 +73,7 @@ test('棚の追加・型のエスケープ。標準見本には個人・案件�
   write('.zukai/settings.md', '社名・部署: 非公開')
   tool('gallery', ['std.html', '--standard'])
   assert.ok(output('std.html') === read(path.join(root, 'assets/gallery.html')), '標準見本を更新してください')
-  assert.match(output('std.html'), /56 種類の図/)
+  assert.match(output('std.html'), /62 種類の図/)
   assert.match(output('std.html'), /48 種類の絵/)
 })
 test('案件の設定 → プリセット。禁止語を合算し同名出力を保護', t => {
@@ -101,6 +101,11 @@ test('画像は実データを埋め込み、判定と代替文を保持する',
   assert.doesNotMatch(snippet, /合格/)
   assert.equal(inspect(snippet).errors.filter(e => e.includes('画像')).length, 0)
   tool('assets', args.slice(0, -2), 1)
+  const opts = ['shot', image, '--alt', '画面 <A>', '--rect']
+  assert.match(tool('assets', [...opts, '35,50,65,7.5']), /画面 &lt;A&gt;.*--h:7.5%/)
+  for (const rect of ['abc,0,2,3', '0,,2,3', '92,5,9,7', '0,9,0,5'])
+    tool('assets', [...opts, rect], 1)
+  tool('assets', ['shot', image], 1)
   write(image, 'plain text')
   tool('assets', args, 1)
 })
@@ -159,4 +164,64 @@ test('追加の図を見本帳から探せる。標準アイコンの ID は一�
   assert.equal(titles.length, 8)
   for (const [, title] of titles) assert.ok(src.includes('<h2>' + title + '</h2>'))
   assert.ok(src.includes('id="find-part"'))
+})
+
+test('配色は案件 → プリセット → 今回。配色以外の設定を保持', t => {
+  const { tool, write, output } = fixture(t)
+  write('.zukai/settings.md', '配色: 森と葡萄\n動き: 手動\n')
+  const preset = write('theme.md', '配色: 青磁と琥珀\n')
+  tool('page', ['one.html', '--settings', preset])
+  assert.match(output('one.html'), /<b>青磁<\/b>/)
+  tool('page', ['two.html', '--settings', preset, '--palette', 'iris'])
+  assert.match(output('two.html'), /data-motion="manual"[\s\S]*<b>藤<\/b>/)
+  assert.doesNotMatch(output('two.html'), /id="z-theme"/)
+  tool('page', ['other.html', '--palette', 'unknown'], 1)
+  tool('page', ['three.html'])
+  assert.match(output('three.html'), /<b>緑<\/b>/)
+})
+
+test('6配色の明暗、白と濃色、文字と下地のコントラスト', async () => {
+  const { palettes, palette } = await import('../skills/zukai/scripts/palettes.mjs')
+  function lum(hex) {
+    const [r, g, b] = hex.match(/../g).map(s => parseInt(s, 16) / 255)
+      .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+    return .2126 * r + .7152 * g + .0722 * b + .05
+  }
+  assert.equal(palettes.length, 6)
+  for (const p of palettes) {
+    assert.equal(palette(p.name), p)
+    const values = Object.fromEntries([...p.css.matchAll(/--(\w+):([^;}]+)/g)]
+      .map(([, key, val]) => [key, val.match(/[0-9a-f]{6}/g)]))
+    function contrast(a, b) {
+      const x = lum(a) / lum(b)
+      assert.ok(Math.max(x, 1 / x) >= 4.5, [p.name, a, b].join(' '))
+    }
+    for (const k of ['c', 'm']) {
+      contrast(values[k + '0'][0], 'ffffff')
+      for (const index of [0, 1]) {
+        contrast(values[k][index], values[k + 't'][index])
+        contrast(values[k][index], index ? '0f1215' : 'ffffff')
+        contrast(values[k][index], index ? '171b1f' : 'f5f7f8')
+      }
+    }
+  }
+})
+
+test('開発の10例は図と結論を先に出す。詳細は字数から除外し、画像は自己完結', async () => {
+  const { engineering } = await import('../tools/engineering.mjs')
+  const { review } = await import('../tools/review.mjs')
+  const page = engineering(), sample = review()
+  assert.ok(page === read(path.join(root, 'assets/engineering.html')))
+  assert.ok(sample === read(path.join(root, '../../docs/examples/review.html')))
+  for (const html of [page, sample]) {
+    const { errors, warnings } = inspect(html)
+    assert.deepEqual([...errors, ...warnings], [])
+    assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+href=|fetch\(|<img src="(?!data:)/)
+  }
+  const cases = inspect(page).sections.slice(1)
+  assert.equal(cases.length, 10)
+  for (const s of cases) assert.ok(s.graphic && s.visible > 10 && s.visible <= 80 && s.size > s.visible, s.title)
+  assert.ok(inspect(page.replace('承認待ち', '字'.repeat(90))).warnings.some(w => w.includes('初期表示')))
+  assert.equal(sample.match(/<img src="data:image\/png/g).length, 3)
+  assert.match(sample, /T03　0件の場合は未実施/)
 })

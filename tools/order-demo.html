@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>注文一覧の検証用デモ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#182841;font:16px/1.5 "Noto Sans CJK JP",sans-serif}
+main{width:min(100%,720px);margin:auto}
+header,.tools,td,th{padding:0 24px}
+header,.tools,.name,button{display:flex;align-items:center;gap:10px}
+header,.tools{justify-content:space-between}
+header{height:62px;background:#192d47;color:white;font-size:14px}
+.name{font-weight:700;font-size:17px;letter-spacing:.04em}
+svg{width:28px;height:28px}
+.tools{height:88px}
+h1{margin:0;font-size:25px;display:flex;align-items:center;gap:10px}
+output{padding:3px 10px;background:#edf2f7;color:#435571;border-radius:8px;font-size:16px}
+button{cursor:pointer;justify-content:center;min-width:158px;height:46px;border:1.5px solid #bdc9d4;background:#fff;border-radius:9px;font:inherit;font-weight:700;color:inherit}
+button[aria-pressed=true]{color:#fff;background:#006962;border-color:#006962}
+button i{width:32px;border-radius:12px;background:#bac8d5;padding:3px}
+button i:before{display:block;content:"";background:white;border-radius:50%;width:14px;height:14px}
+button[aria-pressed=true] i{background:#91e6d6}
+button[aria-pressed=true] i:before{margin-left:auto;background:#004440}
+button[hidden]{display:none}
+table{width:100%;border-spacing:0;text-align:left;table-layout:fixed}
+td,th{border-bottom:1px solid #dfe5ed}
+th{font-weight:500;background:#eff4f8;height:44px;color:#50657d;font-size:15px}
+th:first-child{width:27%}
+th:last-child{width:26%}
+td{height:63px;font-size:18px}
+td:first-child{font-weight:700;letter-spacing:.03em}
+td span{color:#436079;font-size:16px}
+td span:before{display:inline-block;content:"";border-radius:50%;background:#91a0b6;width:10px;height:10px;margin-right:8px}
+.pending span{font-weight:700;color:#975106}
+.pending span:before{background:#e3941a}
+@media(max-width:520px){td,th,header,.tools{padding:0 10px}h1{font-size:19px}td,th,td span{font-size:14px}td span:before{display:none}button{min-width:0;font-size:14px}}
+</style></head>
+<body>
+<main>
+<header><div class="name"><svg viewBox="0 0 30 30" fill="none" stroke="#85edd6" stroke-linejoin="round" stroke-width="2"><path d="m15 2 12 6v14l-12 6-12-6V8zM3 8l12 6 12-6M15 14v14M9 5l12 6v5"/></svg>小包ストア</div><span>デモ環境</span></header>
+<div class="tools"><h1>注文一覧 <output>4件</output></h1><button type="button" aria-pressed="false"><i aria-hidden="true"></i>未発送のみ</button></div>
+<table>
+<thead><tr><th>注文番号</th><th>商品</th><th>発送状況</th></tr></thead>
+<tbody>
+<tr class="pending"><td>#1048</td><td>真鍮のペン</td><td><span>未発送</span></td></tr>
+<tr><td>#1047</td><td>方眼ノート</td><td><span>発送済み</span></td></tr>
+<tr class="pending"><td>#1046</td><td>ガラスの花瓶</td><td><span>未発送</span></td></tr>
+<tr><td>#1045</td><td>麻のポーチ</td><td><span>発送済み</span></td></tr>
+</tbody>
+</table>
+</main>
+<script>
+const filter = document.querySelector('button')
+filter.hidden = location.search === '?original'
+filter.onclick = () => {
+  const enabled = filter.getAttribute('aria-pressed') !== 'true'
+  filter.setAttribute('aria-pressed', String(enabled))
+  const rows = [...document.querySelectorAll('tbody tr')]
+  rows.forEach(row => { row.hidden = enabled && !row.classList.contains('pending') })
+  document.querySelector('output').textContent = rows.filter(row => !row.hidden).length + '件'
+}
+</script>
+</body></html>
