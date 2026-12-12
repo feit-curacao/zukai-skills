@@ -16,6 +16,9 @@ import pathlib
 import re
 import sys
 
+from page import template
+import zsettings
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = [("parts.md", "基本の部品"), ("parts-dev.md", "開発の説明に使う部品")]
 
@@ -85,7 +88,7 @@ def main():
     ap.add_argument("--date", default="")
     args = ap.parse_args()
 
-    base = (ROOT / "assets" / "base.html").read_text(encoding="utf-8")
+    base, names, brand, shelf = template(args.out, args.settings)
     head = base[: base.index("<header")]
     head = re.sub(r"<title>.*?</title>", "<title>図解の部品見本</title>", head, count=1)
     head = re.sub(
@@ -97,26 +100,7 @@ def main():
         count=1,
     )
     head = re.sub(r"PICTURE 〈[^\n]*", "PICTURE every part of the kit, one band each, the loop figure first", head, count=1)
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import zsettings
-    conf = zsettings.read(args.settings)
-    names = conf["names"] or ["シアン", "マゼンタ", "イエロー", "黒×黄"]
-    extra_css = "\n".join(conf["css"])
-    head = head.replace("</style>", ".gx{margin-top:20px}\n" + (extra_css + "\n" if extra_css else "") + "</style>", 1)
-    # 絵の棚（自分・案件・設定とプリセットの絵のフォルダ）の絵を、絵の束に入れる（同じ名前は置き換え）
-    import assets
-    shelf = assets.shelf_symbols(pathlib.Path(args.out).resolve(), args.settings)
-    head, _, _ = assets.apply_to(head, shelf)
-    brand = ""
-    if conf["logo"] or conf["org"]:
-        img = ""
-        if conf["logo"]:
-            try:
-                img = assets.logo(conf["logo"], conf["org"] or "ロゴ")
-            except SystemExit as e:
-                print(f"注意: {e}（ロゴなしで作る）")
-        brand = (f'<div class="brand{" plate" if conf["plate"] else ""}">{img}'
-                 + (f'<span class="org">{html.escape(conf["org"])}</span>' if conf["org"] else "") + "</div>")
+    head = head.replace("</style>", ".gx{margin-top:var(--gap-fig)}\n</style>", 1)
     loop = base[base.index('<figure class="loop">') : base.index("</figure>") + len("</figure>")]
     loop = strip_brackets(loop)
 
@@ -138,13 +122,27 @@ def main():
             sid = f"p{n}"
             badge = f'<span class="badge">{html.escape(args.date + " " if args.date else "")}追加</span> ' if is_new else ""
             lead = first_line(body)
-            bands.append(
+            band = (
                 f'<section class="band" id="{sid}"><div class="in">{badge}<span class="tag">{group}</span>'
                 f"<h2>{html.escape(title)}</h2>"
                 + (f'<p class="note">{html.escape(lead)}</p>' if lead else "")
                 + f"{inner}</div></section>"
             )
-            nav.append(f'<a href="#{sid}">{html.escape(title)}</a>')
+            # 最初に、実際に操作できる短い例を見せる。リンク先の番号は維持。
+            index = 0 if 'class="pipe focus anim"' in inner else len(bands)
+            bands.insert(index, band)
+            nav.insert(index, f'<a href="#{sid}">{html.escape(title)}</a>')
+
+    custom = zsettings.patterns()
+    if custom:
+        rows = "".join(
+            f'<div class="chk"><b>{html.escape(name)}</b><span>{html.escape(lead)}</span>'
+            f'<span class="tag">{kind}</span></div>'
+            for name, (kind, lead, _) in custom.items()
+        )
+        bands.append('<section class="band" id="patterns"><div class="in">'
+                     f'<h2>保存した図の型を使う</h2><div class="checks">{rows}</div></div></section>')
+        nav.append('<a href="#patterns">保存した型</a>')
 
     syms = re.findall(r'<symbol id="([^"]+)" viewBox="([^"]+)"', head)
     cells = ""
@@ -170,11 +168,11 @@ def main():
         head
         + '<header class="band"><div class="in">' + brand + '<div class="top"><div>'
         + "<h1>図解の部品見本</h1>"
-        + f'<p class="lead">説明ページに使える部品 {n} 種類。中身に合うものを選んで写す</p>'
-        + '<p class="meta">zukai の部品集から作ったページ（例の名前・数は説明のための架空のもの）</p>'
+        + f'<p class="lead">{n} 種類の図と部品。使いたいものを選べます</p>'
+        + '<p class="meta">図中の名称・数値は架空の例です。</p>'
         + '</div><div class="bar" aria-label="色の見方">'
         + f'<div class="sw-c">自分の側<b>{html.escape(names[0])}</b></div><div class="sw-m">相手<b>{html.escape(names[1])}</b></div>'
-        + f'<div class="sw-y">ファイル・変わる所<b>{html.escape(names[2])}</b></div><div class="sw-k">気をつける<b>{html.escape(names[3])}</b></div>'
+        + f'<div class="sw-y">変更点<b>{html.escape(names[2])}</b></div><div class="sw-k">気をつける<b>{html.escape(names[3])}</b></div>'
         + "</div></div></div></header>"
         + '<nav class="nav" aria-label="部品へ移動">' + "".join(nav) + "</nav>"
         + "".join(bands)
