@@ -1,6 +1,6 @@
 # zukai の開発
 
-Claude Code のプラグイン zukai（文字が少なく余白の広い図解の説明ページを作る）を作るリポジトリ。使い方は README.md、版ごとの変更は CHANGELOG.md。
+Claude Code と Codex で使う zukai（文字が少なく余白の広い図解の説明ページを作る）を作るリポジトリ。使い方は README.md、版ごとの変更は CHANGELOG.md。
 
 ## 中身
 
@@ -10,6 +10,7 @@ Claude Code のプラグイン zukai（文字が少なく余白の広い図解�
 | `.claude-plugin/marketplace.json` | 入れるときの一覧（このフォルダ 1 つ） |
 | `skills/zukai/` | 公開スキルはこれ一つ。`/zukai` から目的別に references/ を読む |
 | `skills/zukai/SKILL.md` | 依頼の読み分けと各モードへの案内 |
+| `skills/zukai/assets/help.html` | 目的別のヘルプ。入力先・コピー・JavaScript 無効時を確認 |
 | `skills/zukai/assets/base.html` | ひな形。部品の CSS と絵（SVG の symbol）は全部ここにある |
 | `skills/zukai/references/` | 作成 `make.md`、型 `recipes.md`、部品 `parts.md`・`parts-dev.md`、見た目と色の組 `style.md` |
 | `docs/images/` | README の絵（見本帳を撮ったもの） |
@@ -38,6 +39,7 @@ node skills/zukai/scripts/check_explainer.mjs <ページ.html>
 node skills/zukai/scripts/snap.mjs <ページ.html> --out <一時フォルダ>/snap --widths 1280,400
 node skills/zukai/scripts/snap.mjs <ページ.html> --out <一時フォルダ>/snap --widths 1280 --dark
 node --test tests/*.test.mjs
+node skills/zukai/scripts/check_explainer.mjs skills/zukai/assets/help.html
 claude plugin validate .
 ```
 
