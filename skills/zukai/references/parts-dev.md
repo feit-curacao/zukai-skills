@@ -159,8 +159,8 @@ HTML をそのまま写して文字を替える。例の名前（関数・列・
 
 ```html
 <div class="chl">
-  <div><span class="op c">変更</span><code class="p">order_form.py</code><span><b>確定で予約注文を見分ける</b><span class="note">前の明細を送らないため</span></span></div>
-  <div><span class="op a">追加</span><code class="p">preorder.py</code><span><b>予約注文かどうかを返す</b><span class="note">3 つの画面で使う</span></span></div>
+  <div><span class="op c">変更</span><code class="p">order_form.js</code><span><b>確定で予約注文を見分ける</b><span class="note">前の明細を送らないため</span></span></div>
+  <div><span class="op a">追加</span><code class="p">preorder.js</code><span><b>予約注文かどうかを返す</b><span class="note">3 つの画面で使う</span></span></div>
   <div><span class="op d">削除</span><code class="p">old_export.sql</code><span><b>使っていないクエリ</b><span class="note">呼ぶところが 0 件</span></span></div>
 </div>
 ```
@@ -173,13 +173,14 @@ HTML をそのまま写して文字を替える。例の名前（関数・列・
 
 ```html
 <figure class="diff">
-  <figcaption><code>order_form.py</code><span class="tag">確定（on_confirm）</span></figcaption>
+  <figcaption><code>order_form.js</code><span class="tag">確定（on_confirm）</span></figcaption>
   <div class="code">
     <div class="skip">  …</div>
-    <div>  if order:</div>
+    <div>  if (order) {</div>
     <div class="del">    send_csv(order)</div>
-    <div class="add">    # 予約注文は明細が確定するまで送らない</div>
-    <div class="add">    if not is_preorder(order): send_csv(order)<span class="pin">1</span></div>
+    <div class="add">    // 予約注文は明細が確定するまで送らない</div>
+    <div class="add">    if (!is_preorder(order)) send_csv(order)<span class="pin">1</span></div>
+    <div>  }</div>
   </div>
 </figure>
 <div class="pins"><div><span class="pin">1</span>予約注文のときは、ここでは送らない（明細を確定したときに送る）</div></div>
@@ -512,8 +513,8 @@ DB を変えるときは 1 文ずつ、見込みの件数と結果を見てか�
 
 ```html
 <details class="more"><summary>根拠（ソースの行）</summary><div>
-  <span><code class="p">order_form.py</code> 1204〜1230 行: 確定のたびに CSV を作る</span>
-  <span><code class="p">make_csv.py</code> 88 行: 梱包の明細の表を読む</span>
+  <span><code class="p">order_form.js</code> 1204〜1230 行: 確定のたびに CSV を作る</span>
+  <span><code class="p">make_csv.js</code> 88 行: 梱包の明細の表を読む</span>
 </div></details>
 ```
 

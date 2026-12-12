@@ -771,6 +771,10 @@ svg text{font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif;fill:var(--ink)}
   .diff,.pipe,.sq{break-inside:avoid}
   :root[data-theme]{color-scheme:light}
 }
+#zukai-inspection{position:fixed;bottom:12px;right:12px;z-index:1000;max-width:min(420px,92vw);max-height:45vh;padding:12px 16px;background:var(--ink);color:var(--bg);border-radius:12px;overflow:auto;overflow-wrap:anywhere;font-size:15px}
+#zukai-inspection summary{cursor:pointer;font-weight:700}
+#zukai-inspection ol{padding-left:20px}
+@media print{#zukai-inspection{display:none}}
 </style>
 <script>
 /* 一度に一つの矢印。JS が使えないときは静止図のまま。 */
@@ -878,6 +882,105 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
+<script>
+(() => {
+  // BEGIN layout
+  function measureZukai() {
+    function sel(e){var s=e.tagName.toLowerCase();if(e.id)s+='#'+e.id;var c=e.getAttribute('class');if(c)s+='.'+c.trim().split(/\s+/).join('.');return s}
+    function inScroller(e){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var o=getComputedStyle(p).overflowX;if(o==='auto'||o==='scroll'||o==='hidden'||o==='clip')return true}return false}
+    function txt(e){var t='';e.childNodes.forEach(function(n){if(n.nodeType===3)t+=n.textContent});return t.replace(/\s+/g,' ').trim()}
+    var W=document.documentElement.clientWidth,over=[],small=[],svgsmall=[];
+    document.querySelectorAll('body *').forEach(function(e){
+      var inSvg=e.closest('svg');
+      if(inSvg&&e.tagName.toLowerCase()!=='svg')return;
+      var r=e.getBoundingClientRect();
+      if(!r.width||!r.height)return;
+      if((r.right>W+1||r.left<-1)&&!inScroller(e))over.push(sel(e)+' ('+Math.round(r.left)+'..'+Math.round(r.right)+'px)');
+      if(!inSvg){var t=txt(e);if(t){var fs=parseFloat(getComputedStyle(e).fontSize);if(fs<12.5)small.push(sel(e)+' '+fs+'px「'+t.slice(0,20)+'」')}}
+    });
+    document.querySelectorAll('svg text').forEach(function(t){
+      var s=t.ownerSVGElement;while(s&&s.ownerSVGElement)s=s.ownerSVGElement;
+      if(!s||!s.viewBox||!s.viewBox.baseVal||!s.viewBox.baseVal.width)return;
+      var w=s.getBoundingClientRect().width;if(!w)return;
+      var fs=parseFloat(getComputedStyle(t).fontSize)*w/s.viewBox.baseVal.width;
+      if(fs<11)svgsmall.push(Math.round(fs*10)/10+'px「'+t.textContent.trim().slice(0,20)+'」')
+    });
+    // 同じ段の間: 縦に並ぶ同じ形の兄弟（3 つ以上。グリッドの中は gap でそろうので見ない）と、箇条・木の項目（入れ子をまたいで、見えている中身どうし）の間がそろっているか。
+    // 箱どうしは 2px、文字の中身どうしは字の高さの測り誤差があるので 4px を超える違いで出す
+    var uneven=[];
+    function shown(e){var cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||cs.position==='absolute'||cs.position==='fixed')return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0}
+    function sig(e){return e.tagName+'.'+(e.getAttribute('class')||'').trim().split(/\s+/).sort().join('.')}
+    function gapsOf(rs){var g=[];for(var i=1;i<rs.length;i++){var a=rs[i-1],b=rs[i];if(b.top>=a.bottom-1&&b.left<a.right&&a.left<b.right)g.push(Math.round(b.top-a.bottom))}return g}
+    function judge(where,g,tol){if(g.length<2)return;var lo=Math.min.apply(null,g),hi=Math.max.apply(null,g);if(hi-lo>tol){var u=[];g.forEach(function(x){if(u.indexOf(x)<0)u.push(x)});uneven.push(where+' 間が '+u.join('・')+'px')}}
+    function label(li){var r=null;li.childNodes.forEach(function(n){
+      if(n.nodeType===1){if(n.tagName==='UL'||n.tagName==='OL'||!shown(n))return}else if(n.nodeType!==3||!n.textContent.trim())return;
+      var rg=document.createRange();rg.selectNode(n);var b=rg.getBoundingClientRect();if(!b.width||!b.height)return;
+      r=r?{top:Math.min(r.top,b.top),bottom:Math.max(r.bottom,b.bottom),left:Math.min(r.left,b.left),right:Math.max(r.right,b.right)}:{top:b.top,bottom:b.bottom,left:b.left,right:b.right}});return r}
+    function laid(e){var d=getComputedStyle(e).display;return /grid|flex/.test(d)}
+    document.querySelectorAll('ul,ol').forEach(function(l){
+      if(l.closest('svg')||(l.parentElement&&l.parentElement.closest('li'))||!shown(l))return;
+      if(laid(l)){judge(sel(l),gapsOf([].filter.call(l.children,shown).map(function(e){return e.getBoundingClientRect()})),2);return}
+      var rs=[];l.querySelectorAll('li').forEach(function(li){if(!shown(li))return;var r=label(li);if(r)rs.push(r)});
+      judge(sel(l)+'（入れ子も通して）',gapsOf(rs),4);
+    });
+    document.querySelectorAll('body *').forEach(function(p){
+      if(p.closest('svg')||p.tagName==='UL'||p.tagName==='OL'||/grid/.test(getComputedStyle(p).display))return;
+      var kids=[].filter.call(p.children,shown),run=[];
+      for(var i=0;i<=kids.length;i++){
+        if(i<kids.length&&run.length&&sig(kids[i])===sig(run[0])){run.push(kids[i]);continue}
+        if(run.length>=3)judge(sel(p)+' の '+sig(run[0]).toLowerCase(),gapsOf(run.map(function(e){return e.getBoundingClientRect()})),2);
+        run=i<kids.length?[kids[i]]:[];
+      }
+    });
+    const broken = []
+    const ids = new Set()
+    for (const el of document.querySelectorAll('[id]')) {
+      if (ids.has(el.id)) broken.push('ID 重複 #' + el.id)
+      ids.add(el.id)
+    }
+    for (const el of document.querySelectorAll('[href^="#"]')) {
+      const ref = el.getAttribute('href').slice(1)
+      if (ref && !ids.has(ref)) broken.push('参照先なし #' + ref)
+    }
+    for (const [i, img] of [...document.images].entries()) {
+      if (!img.naturalWidth || !img.alt.trim() || !img.src.startsWith('data:image/'))
+        broken.push('画像 ' + (i + 1) + ' の埋め込みと代替文を確認')
+    }
+    return { W, H: document.documentElement.scrollHeight, over, small, svgsmall, uneven, broken }
+  }
+  // END layout
+  if (location.hash !== '#zukai-check') return
+  window.addEventListener('load', async () => {
+    await document.fonts?.ready
+    const panel = document.createElement('details')
+    panel.id = 'zukai-inspection'
+    const summary = document.createElement('summary')
+    const list = document.createElement('ol')
+    panel.append(summary, list)
+    function refresh() {
+      panel.remove()
+      const result = measureZukai()
+      list.replaceChildren()
+      const labels = { over: 'はみ出し', small: '小さい字', svgsmall: '図の小さい字', uneven: '余白', broken: '画像・参照' }
+      for (const [key, label] of Object.entries(labels)) {
+        for (const message of result[key]) {
+          const item = document.createElement('li')
+          item.textContent = label + '　' + message
+          list.append(item)
+        }
+      }
+      summary.textContent = result.W + 'px　表示の要確認 ' + list.childElementCount + ' 件'
+      document.body.append(panel)
+    }
+    refresh()
+    let timer
+    window.addEventListener('resize', () => {
+      clearTimeout(timer)
+      timer = setTimeout(refresh, 180)
+    })
+  }, { once: true })
+})()
+</script>
 </head>
 <body>
 <!-- 絵の部品。<use href="#paper"/> のように何度でも使う -->
@@ -915,7 +1018,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <header class="band">
   <div class="in">
-    <!-- 見せ方のプリセットにロゴ・社名があるときだけ。ロゴは scripts/assets.py logo <ファイル> の出力をそのまま入れる。無ければこの div を消す -->
+    <!-- 見せ方のプリセットにロゴ・社名があるときだけ。ロゴは node scripts/assets.mjs logo <ファイル> の出力をそのまま入れる。無ければこの div を消す -->
     <div class="brand">〈ロゴの img〉<span class="org">〈社名・部署〉</span><span>〈資料の番号・版〉</span></div>
     <div class="top">
       <div>

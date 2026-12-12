@@ -1,6 +1,6 @@
 {
   "name": "zukai",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "/zukai にひとこと。調査・手順・改修とテスト結果を、動く図や差分、実際の画像で読める HTML に。プリセットや図の登録も同じ入口から。",
   "author": {
     "name": "feit-curacao",
