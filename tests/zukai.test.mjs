@@ -125,3 +125,17 @@ test('測れなかったら成功扱いしない', { skip: process.platform === 
   fs.chmodSync(fake, 0o700)
   assert.match(tool('snap', [base, '--browser', fake, '--widths', '400', '--out', 'test'], 1), /測れなかった/)
 })
+
+test('両方の入力先で使うヘルプは配布ファイルだけで完結する', () => {
+  const html = read(path.join(root, 'assets/help.html'))
+  const guide = read(path.join(root, 'references/help.md'))
+  const links = [...html.matchAll(/<a href="#([^"]+)"/g)].map(m => m[1])
+  assert.equal(new Set(links).size, 8)
+  assert.deepEqual(links, [...html.matchAll(/<section id="([^"]+)"/g)].map(m => m[1]))
+  for (const id of links) assert.ok(guide.includes('| ' + id + ' |'))
+  assert.deepEqual(inspect(html).errors, [])
+  assert.doesNotMatch(html, /<(?:script|link|img|iframe)\b[^>]*(?:src|href)=|@import|fetch\(/i)
+  assert.ok(html.includes('$zukai') && html.includes('/zukai'))
+  assert.match(read(path.join(root, 'SKILL.md')), /references\/help.md/)
+  for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(code)
+})

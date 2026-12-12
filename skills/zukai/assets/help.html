@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zukai の使い方</title>
+<meta name="claude:search" content="作りたい資料や変更したい設定から、zukai の入力例を選べます。Claude Code と Codex に対応しています。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1215);--ink:light-dark(#17191c,#eceef0);--sub:light-dark(#596069,#adb5bd);--line:light-dark(#dce2e6,#363d44);--card:light-dark(#f5f7f8,#1a2025);--c:light-dark(#006b9e,#65c8fa);--ct:light-dark(#e2f2fa,#0f3044);--m:light-dark(#b0005e,#ff86bc);--mt:light-dark(#fbe5f0,#4c2036);--k:#17191c;--y:#ffe600;--gap-note:12px;--gap-fig:20px;--gap-group:32px}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Hiragino Sans","Yu Gothic",sans-serif}
+main,header,footer{width:min(1096px,92%);margin:auto}
+header,footer,.brand,.switch,nav a,.sample,.action,.flow,.end{display:flex;align-items:center;gap:var(--gap-note)}
+header,footer,.sample,.end{justify-content:space-between}
+header{padding:var(--gap-fig) 0;border-bottom:1px solid var(--line)}
+h1,h2,p,ul{margin:0}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.3;letter-spacing:.015em}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.4}
+a{color:var(--c);text-underline-offset:4px}
+button,a{touch-action:manipulation}
+button{font:inherit;background:transparent;color:inherit;border:0;cursor:pointer;font-weight:700}
+:focus-visible{outline:3px solid var(--m);outline-offset:3px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.brand{font-size:25px;font-weight:800;letter-spacing:-.04em}
+.brand svg{width:34px;height:34px;color:var(--c)}
+.brand small,footer,.note,.status,.end{color:var(--sub);font-size:14px;letter-spacing:0;font-weight:500}
+.switch{background:var(--card);padding:4px;border-radius:12px;gap:0}
+.switch button{border-radius:9px;padding:8px 16px;font-size:14px}
+.switch [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.intro{margin:var(--gap-group) 0;display:grid;gap:var(--gap-note)}
+.intro p{color:var(--sub)}
+.layout{display:grid;grid-template-columns:218px minmax(0,1fr);gap:clamp(32px,5vw,72px)}
+nav{display:grid;align-content:start;gap:8px}
+nav a{color:inherit;border-radius:10px;padding:12px 16px;font-weight:650;text-decoration:none}
+nav a:hover,.copy:hover{background:var(--card)}
+nav a[aria-current]{color:var(--c);background:var(--ct)}
+nav a[aria-current]::after{content:'›';margin-left:auto;font-size:22px;line-height:1}
+section{scroll-margin-top:20px;break-inside:avoid}
+section:not([hidden])~section{margin-top:var(--gap-group)}
+section>p{margin-top:var(--gap-note)}
+.flow{margin:var(--gap-fig) 0;justify-content:center;min-height:132px;padding:20px;border-radius:16px;background:var(--card)}
+.node{display:grid;justify-items:center;gap:8px;min-width:100px;text-align:center;font-weight:700}
+.node svg{width:36px;height:36px}
+.node:first-child{color:var(--c)}
+.node:last-child{color:var(--m)}
+.arrow{height:2px;width:clamp(38px,7vw,88px);background:var(--sub);position:relative}
+.arrow::after{content:"";position:absolute;top:-4px;right:0;width:8px;height:8px;border:solid var(--sub);border-width:2px 2px 0 0;transform:rotate(45deg)}
+@media(prefers-reduced-motion:no-preference){
+  .arrow::before{content:"";position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--c);animation:travel 1s ease-in-out both}
+  .arrow:nth-child(4)::before{animation-delay:1s;background:var(--m)}
+  @keyframes travel{from{left:0;opacity:0}20%,80%{opacity:1}to{left:calc(100% - 10px);opacity:0}}
+}
+ul{padding:0;list-style:none}
+.sample{padding:16px 0;border-bottom:1px solid var(--line)}
+.action{flex:1;align-items:baseline;overflow-wrap:anywhere;display:block;user-select:all}
+code{font:bold 16px ui-monospace,monospace;color:var(--c)}
+.copy{border-radius:8px;border:1px solid var(--line);padding:9px 12px;display:flex;align-items:center;gap:6px;font-size:14px;flex:none;min-height:44px}
+.copy svg{width:17px;height:17px}
+.copy.done{color:var(--c);background:var(--ct)}
+.end{margin-top:var(--gap-fig);flex-wrap:wrap}
+.status{color:var(--c)}
+footer{border-top:1px solid var(--line);margin-top:var(--gap-group);padding:20px 0 32px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:760px){
+  header{flex-wrap:wrap;padding:12px 0}
+  .brand small,nav a[aria-current]::after{display:none}
+  .switch button{padding:9px 12px}
+  .intro{margin:var(--gap-fig) 0}
+  .layout{grid-template-columns:minmax(0,1fr);gap:var(--gap-fig)}
+  nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  nav a{display:grid;justify-items:center;text-align:center;font-size:14px;padding:8px 0;gap:4px}
+  nav a svg{width:20px;height:20px}
+  .flow{min-height:108px;gap:4px;padding:12px 4px}
+  .node{min-width:0;width:26%;font-size:14px}
+  .node svg{width:30px;height:30px}
+  .arrow{width:9%}
+  .sample{padding:12px 0}
+  .copy{padding:8px}
+  .copy svg{display:none}
+}
+@media print{
+  :root{color-scheme:light}
+  .switch,nav,.copy,.end,.arrow::before{display:none}
+  .layout{display:block}
+  section[hidden]{display:block!important}
+  section{margin-top:var(--gap-group)}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+  <symbol id="path" viewBox="0 0 24 24"><rect x="2" y="3" width="8" height="7" rx="2"/><rect x="14" y="14" width="8" height="7" rx="2"/><path d="M6 10v5q0 3 3 3h5m-3-3 3 3-3 3M14 6h6m-3-3v6"/></symbol>
+  <symbol id="bars" viewBox="0 0 24 24"><path d="M3 3v18h18M7 6h13v3H7zM7 14h8v3H7z"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h4"/></symbol>
+  <symbol id="palette" viewBox="0 0 24 24"><path d="M21 11a9 9 0 1 0-9 10c5 0-2-7 4-7 3 0 5 0 5-3Z"/><circle cx="7" cy="11" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="16" cy="9" r="1"/></symbol>
+  <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+  <symbol id="tiles" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 10l2.5 2.5 4-4"/></symbol>
+  <symbol id="screen" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="M2 8h20M8 21h8m-4-3v3M6 5.5h.1"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></symbol>
+</defs>
+</svg>
+<header>
+  <div class="brand"><svg aria-hidden="true"><use href="#path"/></svg>zukai <small>使い方</small></div>
+  <div class="switch" role="group" aria-label="入力先" hidden>
+    <button type="button" data-app="claude" aria-pressed="true">Claude Code</button>
+    <button type="button" data-app="codex" aria-pressed="false">Codex</button>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <h1>何をしたいですか？</h1>
+    <p>目的を選んで、好きな例をチャットに貼り付けてください。</p>
+    <noscript>Codex CLI・IDE では、例の /zukai を $zukai に置き換えてください。</noscript>
+  </div>
+  <div class="layout">
+    <nav aria-label="目的別の使い方">
+      <a href="#make"><svg aria-hidden="true"><use href="#path"/></svg>図解</a>
+      <a href="#compare"><svg aria-hidden="true"><use href="#bars"/></svg>比較</a>
+      <a href="#report"><svg aria-hidden="true"><use href="#doc"/></svg>改修報告</a>
+      <a href="#preset"><svg aria-hidden="true"><use href="#palette"/></svg>プリセット</a>
+      <a href="#project"><svg aria-hidden="true"><use href="#tune"/></svg>案件設定</a>
+      <a href="#parts"><svg aria-hidden="true"><use href="#tiles"/></svg>図と絵</a>
+      <a href="#review"><svg aria-hidden="true"><use href="#check"/></svg>点検</a>
+      <a href="#view"><svg aria-hidden="true"><use href="#screen"/></svg>表示・PDF</a>
+    </nav>
+    <div class="pages">
+      <section id="make" aria-labelledby="make-title">
+        <h2 id="make-title">処理の流れを一目でつかむ</h2>
+        <p>直前の話を図にするなら、コマンドだけでも使えます。</p>
+        <div class="flow" role="img" aria-label="注文する → 重複を判定 → 初回だけ保存">
+          <div class="node"><svg aria-hidden="true"><use href="#doc"/></svg>注文する</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#check"/></svg>重複を判定</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#screen"/></svg>初回だけ保存</div>
+        </div>
+        <ul>
+          <li class="sample"><span class="action"><code>/zukai</code> 注文が保存されるまでを動くフロー図で</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> さっきの調査を図解して。結論を一番上に</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> この改修の作業指示書を、手順と完了条件つきで</span></li>
+        </ul>
+      </section>
+      <section id="compare" aria-labelledby="compare-title">
+        <h2 id="compare-title">違いが見える図を選ぶ</h2>
+        <p>数値は同じ目盛りのグラフに。条件や特徴は表にまとめます。</p>
+        <div class="flow" role="img" aria-label="候補を選ぶ → 条件をそろえる → 差を比べる">
+          <div class="node"><svg aria-hidden="true"><use href="#tiles"/></svg>候補を選ぶ</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#tune"/></svg>条件をそろえる</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#bars"/></svg>差を比べる</div>
+        </div>
+        <ul>
+          <li class="sample"><span class="action"><code>/zukai</code> この3案の月額費用を棒グラフで比較して</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> 導入の手間と運用コストで2案を比較表にして</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> 今の図を変更前と変更後で左右に並べて</span></li>
+        </ul>
+      </section>
+      <section id="report" aria-labelledby="report-title">
+        <h2 id="report-title">変更理由からテスト結果まで追う</h2>
+        <p>差分と確認済みの画像を使います。未実施のテストは区別します。</p>
+        <div class="flow" role="img" aria-label="変更理由 → 差分 → テスト結果">
+          <div class="node"><svg aria-hidden="true"><use href="#doc"/></svg>変更理由</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#path"/></svg>差分</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#check"/></svg>テスト結果</div>
+        </div>
+        <ul>
+          <li class="sample"><span class="action"><code>/zukai</code> 今回の改修理由とソース差分を1枚の報告書にして</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> テスト結果を期待と実際で並べて、確認画像を添えて</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> この報告書の未確認項目を一番上に出して</span></li>
+        </ul>
+      </section>
+      <section id="preset" aria-labelledby="preset-title">
+        <h2 id="preset-title">色や口調をまとめて切り替える</h2>
+        <p>「海」は名前の例です。切り替えは会話内だけ。保存した内容は元のままです。</p>
+        <div class="flow" role="img" aria-label="好みを登録 → 名前で選ぶ → 資料に反映">
+          <div class="node"><svg aria-hidden="true"><use href="#palette"/></svg>好みを登録</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#tune"/></svg>名前で選ぶ</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#doc"/></svg>資料に反映</div>
+        </div>
+        <ul>
+          <li class="sample"><span class="action"><code>/zukai</code> プリセットを一覧で見せて</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> 「海」を登録したい。紺色、短い敬語、動きは手動で</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> 「海」に切り替えて</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> 今回だけ「海」で、さっきの調査を図解して</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> 「海」を複製して、緑色の「森」を作って</span></li>
+        </ul>
+      </section>
+      <section id="project" aria-labelledby="project-title">
+        <h2 id="project-title">案件で共通のルールを残す</h2>
+        <p>今回の指定を優先し、指定のない項目はプリセット、案件設定の順で補います。</p>
+        <div class="flow" role="img" aria-label="呼び名 → 色・出力先 → 案件に保存">
+          <div class="node"><svg aria-hidden="true"><use href="#doc"/></svg>呼び名</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#palette"/></svg>色・出力先</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#tune"/></svg>案件に保存</div>
+        </div>
+        <ul>
+          <li class="sample"><span class="action"><code>/zukai</code> この案件の今の設定を見せて</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> この案件では「会員」を「利用者」と呼ぶように設定して</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> この案件の既定を紺色にして、動きは手動で保存して</span></li>
+        </ul>
+      </section>
+      <section id="parts" aria-labelledby="parts-title">
+        <h2 id="parts-title">よく使う図や絵を増やす</h2>
+        <p>見本の名前を伝えると、その図を指定できます。保存先は個人か案件から選べます。</p>
+        <div class="flow" role="img" aria-label="見本を探す → 図を整える → 型として保存">
+          <div class="node"><svg aria-hidden="true"><use href="#tiles"/></svg>見本を探す</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#path"/></svg>図を整える</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#doc"/></svg>型として保存</div>
+        </div>
+        <ul>
+          <li class="sample"><span class="action"><code>/zukai</code> 図とアイコンの見本帳を見せて</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> この流れをシーケンス図にして</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> この図を「受付フロー」という型で個人用に保存して</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> この案件に配送トラックのアイコンを追加して</span></li>
+        </ul>
+      </section>
+      <section id="review" aria-labelledby="review-title">
+        <h2 id="review-title">共有する前に確かめる</h2>
+        <p>表示できない環境では、ソースで確かめた範囲と未確認の箇所を分けて伝えます。</p>
+        <div class="flow" role="img" aria-label="画面の幅 → 文字と余白 → 画像と根拠">
+          <div class="node"><svg aria-hidden="true"><use href="#screen"/></svg>画面の幅</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#tune"/></svg>文字と余白</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#check"/></svg>画像と根拠</div>
+        </div>
+        <ul>
+          <li class="sample"><span class="action"><code>/zukai</code> 今の資料をスマホ幅と暗い画面で点検して</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> 再生を止めても順番が伝わるか確認して</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> この報告書の差分・画像・件数を元資料と照合して</span></li>
+        </ul>
+      </section>
+      <section id="view" aria-labelledby="view-title">
+        <h2 id="view-title">作った資料を開く・渡す</h2>
+        <p>基本はブラウザーで開けるHTMLです。表示機能が使えないときは、保存したファイルを開きます。</p>
+        <div class="flow" role="img" aria-label="HTMLを作る → 表示を確認 → 必要ならPDF">
+          <div class="node"><svg aria-hidden="true"><use href="#doc"/></svg>HTMLを作る</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#screen"/></svg>表示を確認</div>
+          <span class="arrow"></span>
+          <div class="node"><svg aria-hidden="true"><use href="#check"/></svg>必要ならPDF</div>
+        </div>
+        <ul>
+          <li class="sample"><span class="action"><code>/zukai</code> 調査結果をブラウザーで開けるHTMLにして</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> この資料をプレビューで見せて</span></li>
+          <li class="sample"><span class="action"><code>/zukai</code> 今の資料を印刷用のPDFにして</span></li>
+        </ul>
+      </section>
+      <div class="end">
+        <span id="tip">Claude Code で短い名前が使えないときは /zukai:zukai</span>
+        <span class="status" role="status"></span>
+      </div>
+    </div>
+  </div>
+</main>
+<footer><span>設定やファイルは、チャットで依頼を送るまで変わりません。</span><span id="again">もう一度見るには /zukai ヘルプ</span></footer>
+<script>
+const topics = [...document.querySelectorAll('section')]
+const nav = [...document.querySelectorAll('nav a')]
+const modes = [...document.querySelectorAll('[data-app]')]
+const notice = document.querySelector('.status')
+const controls = document.querySelector('.switch')
+const tip = document.querySelector('#tip')
+const defaultTip = tip.textContent
+const actions = [...document.querySelectorAll('li')]
+const label = 'コピー'
+const selected = () => nav.find(a => a.hasAttribute('aria-current'))
+function show() {
+  const [first, second] = location.hash.slice(1).split('/')
+  const codex = first === 'codex'
+  const topic = topics.find(s => s.id === (second || first)) || topics[0]
+  const prefix = codex ? '$zukai' : '/zukai'
+  topics.forEach(s => { s.hidden = s !== topic })
+  nav.forEach((a, i) => {
+    a.hash = (codex ? 'codex/' : 'claude/') + topics[i].id
+    if (topics[i] === topic) a.setAttribute('aria-current', 'page')
+    else a.removeAttribute('aria-current')
+  })
+  modes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.app === (codex ? 'codex' : 'claude'))))
+  document.querySelectorAll('code').forEach(c => { c.textContent = prefix })
+  document.querySelector('#view p').textContent = codex
+    ? '対応環境ではHTMLプレビューで表示。Codex CLI では保存したHTMLをブラウザーで開きます。'
+    : 'HTMLはブラウザーで開けます。Artifacts が使えるときは「Artifact にして」と頼めます。'
+  tip.textContent = codex ? 'Codex CLI・IDE の入力例です。スキル一覧からも選べます。' : defaultTip
+  document.querySelector('#again').textContent = 'もう一度見るには ' + prefix + ' ヘルプ'
+  notice.textContent = ''
+  for (const li of actions) {
+    const button = li.querySelector('button')
+    button.classList.remove('done')
+    button.lastChild.textContent = label
+    button.setAttribute('aria-label', li.querySelector('.action').textContent + ' をコピー')
+  }
+}
+for (const li of actions) {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'copy'
+  button.innerHTML = '<svg aria-hidden="true"><use href="#copy"/></svg>' + label
+  li.append(button)
+  button.onclick = async () => {
+    const example = li.querySelector('.action')
+    const text = example.textContent
+    try {
+      await navigator.clipboard.writeText(text)
+      if (text !== example.textContent) return
+      button.classList.add('done')
+      button.lastChild.textContent = 'コピー済み'
+      notice.textContent = 'コピーしました'
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents(example)
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      notice.textContent = '選択した文を手動でコピーしてください'
+    }
+  }
+}
+modes.forEach(button => button.onclick = () => {
+  location.hash = button.dataset.app + '/' + selected().hash.split('/').at(-1)
+})
+controls.hidden = false
+show()
+window.addEventListener('hashchange', show)
+</script>
+</body>
+</html>

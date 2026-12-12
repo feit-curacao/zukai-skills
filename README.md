@@ -8,7 +8,16 @@
 
 ![データの受け渡しを一周の図で表した例](docs/images/gallery-1.png)
 
-## 覚えるのは `/zukai` だけ
+## 迷ったら「ヘルプ」
+
+| 入力先 | 使い方を見る | 今の作業を図にする |
+|---|---|---|
+| Claude Code | `/zukai ヘルプ` | `/zukai 今の作業を図解して` |
+| Codex CLI・IDE | `$zukai ヘルプ` | `$zukai 今の作業を図解して` |
+
+[図で見る使い方](skills/zukai/assets/help.html) をダウンロードしてブラウザーで開くと、8 つの目的から入力例を選べます。上部で入力先を選び、例をコピーしてチャットに貼り付けます。選択だけでは設定は変わりません。
+
+## 入口は一つ
 
 後ろは自由文ひとつ。何も書かなければ、直前の作業が題材になります。
 
@@ -42,6 +51,15 @@
 ### Codex
 
 [skills/zukai](skills/zukai) フォルダを丸ごと `~/.agents/skills/` か案件の `.agents/skills/` にコピーし、`$zukai 今の変更を図解して` と依頼します。
+
+## 作った資料を見る
+
+共通の出力はブラウザーで開ける HTML 1 枚です。どちらでも「プレビューで見せて」と頼めます。
+
+- **Claude Code**　[Artifacts](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them) を使える場合は「Artifact にして」と指定できます。
+- **Codex**　対応するデスクトップ環境では [HTML プレビュー](https://learn.chatgpt.com/docs/artifacts-viewer?surface=app) を利用できます。CLI では保存した HTML をブラウザーで開きます。クラウドの画面では、ファイルを取得できる場合にダウンロードして開けます。
+
+[Claude Code でのスキル名](https://code.claude.com/docs/en/skills) ／ [Codex でのスキルの置き場所と呼び出し方](https://developers.openai.com/codex/skills/)
 
 ## 目で追える資料にする
 
