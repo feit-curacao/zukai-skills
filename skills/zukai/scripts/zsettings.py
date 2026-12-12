@@ -32,7 +32,7 @@ def find_project(start):
 
 
 def _line(text, key):
-    m = re.search(rf"^[-*\s]*{key}\s*[:：]\s*(.+)$", text, flags=re.M)
+    m = re.search(rf"^[* \t-]*{re.escape(key)}[ \t]*[:：][ \t]*(.*)$", text, flags=re.M)
     if not m:
         return ""
     v = re.sub(r"[（(][^）)]*[）)]", "", m.group(1)).strip().strip("`")
@@ -71,7 +71,7 @@ def read(paths):
         got = [x.strip() for x in re.split(r"[/／]", v) if x.strip()]
         if len(got) == 4:
             out["names"] = got
-        v = re.search(r"^[-*\s]*止める言葉\s*[:：]\s*(.+)$", t, flags=re.M)
+        v = re.search(r"^[* \t-]*止める言葉[ \t]*[:：][ \t]*(.*)$", t, flags=re.M)
         if v:
             for w in re.split(r"[、,，/／]", re.sub(r"[（(][^）)]*[）)]", "", v.group(1))):
                 w = w.strip().strip("「」`")

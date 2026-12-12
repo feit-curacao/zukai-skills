@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "zukai"
 SCRIPTS = SKILL / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+from authors import agent_identity
 import assets
 import page
 import zsettings
@@ -42,6 +43,12 @@ class Zukai(unittest.TestCase):
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode, code, result.stderr + result.stdout[-500:])
         return result.stdout
+
+    def test_attribution(self):
+        self.assertTrue(agent_identity("Claude Opus <noreply@anthropic.com>"))
+        self.assertTrue(agent_identity("Codex <noreply@openai.com>"))
+        self.assertFalse(agent_identity("Claude <person@example.org>"))
+        self.assertFalse(agent_identity("dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"))
 
     def test_one_entry(self):
         self.assertEqual(list((ROOT / "skills").glob("*/SKILL.md")), [SKILL / "SKILL.md"])

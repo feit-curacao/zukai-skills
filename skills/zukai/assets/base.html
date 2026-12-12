@@ -741,7 +741,7 @@ svg text{font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif;fill:var(--ink)}
   .sq.anim .sr.current,.pipe.anim .pa.current{background:var(--ct);border-radius:10px;box-shadow:inset 0 -3px var(--c)}
 }
 .pipe.anim:not(.running) .pa>i::before{animation-play-state:paused}
-.pipe.anim .pa:not(.current)>i::before{display:none}
+.pipe.anim .pa:not(.current)>i::before,.pipe.anim:not(.in-flight) .pa>i::before{display:none}
 .pipe.focus{padding:var(--gap-group) var(--gap-fig);border:1px solid var(--line);border-radius:18px;background:var(--card);gap:var(--gap-note);align-items:center}
 .pipe.focus .pn{gap:var(--gap-note);padding:var(--gap-fig) var(--gap-note);overflow-wrap:anywhere}
 .pipe.focus .pn>b{font-size:clamp(18px,2vw,24px);letter-spacing:.01em}
@@ -754,6 +754,8 @@ svg text{font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif;fill:var(--ink)}
   .pipe.focus .pn{display:grid;grid-template-columns:56px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;gap:4px var(--gap-note);padding:var(--gap-note)}
   .pipe.focus .pn svg{width:48px;height:48px;grid-row:1/3}
   .pipe.focus .pn .note{max-width:none}
+  .playback:not([hidden]){gap:6px}
+  .playback button{padding:0 10px}
   .pipe.focus .pa{width:auto;min-height:72px;row-gap:2px}
 }
 .evidence{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--gap-fig);margin:var(--gap-fig) 0 0;padding:var(--gap-fig);background:var(--card);border:1px solid var(--line);border-radius:14px;break-inside:avoid}
@@ -796,12 +798,15 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     let pos = 0, timer, playing = false, elapsed = 0, started = 0, finished = false;
     const duration = steps.length ? 2200 : 9000;
+    // コマ送り時は移動を見せず、現在の矢印だけを強調する。
+
     function paint() {
       steps.forEach((step, i) => step.classList.toggle("current", pos === i));
       counter.textContent = steps.length ? (pos + 1) + " / " + steps.length : "一周の流れ";
       toggle.textContent = playing ? "一時停止" : finished ? "もう一度" : "再生";
       diagram.classList.toggle("running", playing);
-      diagram.classList.toggle("playing-loop", loops.length > 0 && !finished);
+      diagram.classList.toggle("in-flight", !finished && (playing || elapsed > 0));
+      diagram.classList.toggle("playing-loop", loops.length > 0 && !finished && (playing || elapsed > 0));
       for (const svg of loops) {
         if (playing) svg.unpauseAnimations();
         else svg.pauseAnimations();

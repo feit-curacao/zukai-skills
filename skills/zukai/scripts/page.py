@@ -23,8 +23,9 @@ def template(out, settings=()):
     css = "\n".join(conf["css"])
     source = source.replace("</style>", css + "\n</style>", 1)
     names = conf["names"] or DEFAULT_NAMES
-    for old, new in zip(DEFAULT_NAMES, names):
-        source = source.replace(f"<b>{old}</b>", f"<b>{html.escape(new)}</b>", 1)
+    labels = dict(zip(DEFAULT_NAMES, names))
+    source = re.sub(r"<b>(シアン|マゼンタ|イエロー|黒×黄)</b>",
+                    lambda m: f"<b>{html.escape(labels[m[1]])}</b>", source)
     brand = ""
     if conf["logo"] or conf["org"]:
         img = assets.logo(conf["logo"], conf["org"] or "ロゴ") if conf["logo"] else ""

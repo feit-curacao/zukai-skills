@@ -41,7 +41,7 @@ claude plugin validate .
 
 - snap.py の ✕（はみ出し・小さい文字・同じ段なのにそろわない間）は 0 にする。check_explainer.py の ✕ も 0
 - 撮った絵は Read で目でも見る（PC・スマホ・暗い見た目）
-- GitHub に送ると `.github/workflows/check.yml` が JSON・Python・見本帳の点検を走らせる（撮影はしない）
+- GitHub に送ると `.github/workflows/check.yml` が JSON・Python・見本帳の点検を走らせる。Chrome で再生・停止・前後の操作を確かめ、見本帳を計測。各表示の先頭 2 枚を 3 日間保存する
 - ページを 2 つ撮るときは `--out` を分ける（名前が同じになって上書きされることがある）
 
 ## 版を上げて入れ直す
