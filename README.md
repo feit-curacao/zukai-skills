@@ -3,10 +3,22 @@
 調査結果、処理の流れ、改修とテスト。長い説明を、短い見出しと図で追える **1 枚の HTML** にまとめます。Claude Code と Codex で使えます。**図解の作成に Python も Node.js も不要です。**
 
 ```text
-/zukai 今回の変更を、理由・差分・テスト画像つきで報告書にして
+/zukai 出荷通知の自動化を、短縮した時間・処理の流れ・テスト結果で報告書にして
 ```
 
-![データの受け渡しを一周の図で表した例](docs/images/gallery-1.png)
+## 完成例　出荷通知を自動化
+
+[![出荷確定からメール送信までを30分から2分に短縮した架空の改修報告。出荷、通知登録、送信の順に流れを追えます。](docs/images/shipping.png)](https://github.com/feit-curacao/zukai-skills/raw/refs/heads/main/docs/examples/shipping.html)
+
+**[動く完成例をダウンロード](https://github.com/feit-curacao/zukai-skills/raw/refs/heads/main/docs/examples/shipping.html)**　／　[HTML ソース](docs/examples/shipping.html)
+
+HTML をブラウザーで開いて「再生」「次へ」で通知を追い、「変更前」「変更後」で待ち時間を比較できます。「変更したコードを見る」で差分を開けます。数値・コード・検証結果はすべて架空の例です。
+
+[図とアイコンの見本帳をダウンロード](https://github.com/feit-curacao/zukai-skills/raw/refs/heads/main/skills/zukai/assets/gallery.html)　／　[資料の組み立て方](skills/zukai/references/recipes.md)
+
+- **図と部品 56 種類**　動く通知フロー、時間の内訳、折れ線、目標線、段階ごとの到達人数など
+- **アイコン 48 種類**　「通知」「配送」「API」などの言葉でも検索できます
+- **資料の型 17 種類**　改修報告、調査、定期レポート、作業指示など。読み手や会社は固定しません
 
 ## 迷ったら「ヘルプ」
 
@@ -31,7 +43,7 @@
 | 今回だけ変える | `/zukai 「海」で、今回はアニメーションなし` |
 | 設定を変更する | `/zukai プリセット「海」の色を深緑に変更` |
 | 自分の部品を増やす | `/zukai この図の型を「受付フロー」で保存` |
-| 絵を増やす | `/zukai 配送トラックのアイコンを登録` |
+| 絵を増やす | `/zukai 冷蔵トラックのアイコンを登録` |
 | 仕上がりを見る | `/zukai 「海」で部品の見本帳を見せて` |
 | 点検する | `/zukai 今の資料をスマホと暗い画面で点検して` |
 
@@ -67,6 +79,8 @@
 - **再生・一時停止**。直線の流れとシーケンス図は「前へ」「次へ」で一段ずつ追えます。印刷では静止図になり、端末の動きの軽減設定にも従います。
 - **改修報告**。変更箇所と理由、実際の差分、期待と実際を順に表示。確認したテスト画像を埋め込み、未確認の項目も区別します。[報告の型](skills/zukai/references/report.md)
 - **共有前に確認**。埋め込んだ元画像や非表示の情報も相手に渡ります。マスキング済みの画像を使い、個人情報や機密が残っていないか確認してください。
+
+![データの受け渡しを一周の図で表した例](docs/images/gallery-1.png)
 
 ![手順、変更前後、シーケンス図の見本](docs/images/gallery-2.png)
 

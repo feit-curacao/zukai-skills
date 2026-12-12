@@ -67,3 +67,46 @@ withBrowser(null, ({ run }) => {
   assert.match(run(broken, flags, '#zukai-check'), /<li>画像・参照　参照先なし #missing<\/li>/)
   console.log('HTML 単体での点検 OK')
 })
+
+const searchTest = `<script>
+  const search = document.querySelector('#find-part')
+  const inspectSearch = (term, count) => {
+    search.value = term
+    search.dispatchEvent(new Event('input'))
+    const cells = [...document.querySelectorAll('.icons > div')].filter(el => el.offsetWidth)
+    if (cells.length !== count) throw Error(term + ' 絵の件数 ' + cells.length)
+    return cells
+  }
+  try {
+    if (!inspectSearch('ＡＰＩ', 1)[0].textContent.includes('#api')) throw Error('全角検索')
+    inspectSearch('該当しない語句', 0)
+    inspectSearch('', 48)
+    document.body.dataset.search = 'ok'
+  } catch (error) {
+    document.body.dataset.search = error.message
+  }
+</script>`
+const sampleTest = `<script>
+  window.addEventListener('load', () => {
+    try {
+      for (const [i, radio] of [...document.querySelectorAll('.z-pick input')].entries()) {
+        radio.click()
+        const visible = [...document.querySelectorAll('.z-track')].filter(el => el.offsetWidth)
+        if (visible.length !== [1,1,2][i] || !visible[0].textContent.includes(['手動登録','自動登録','手動登録'][i]))
+          throw Error('時間の切替')
+      }
+      document.querySelector('summary').click()
+      if (!document.querySelector('.diff').offsetWidth) throw Error('差分の展開')
+      document.body.dataset.sample = 'ok'
+    } catch (error) {
+      document.body.dataset.sample = error.message
+    }
+  })
+</script>`
+withBrowser(null, ({ run }) => {
+  const sample = read(path.join(root, '../../docs/examples/shipping.html'))
+  const dump = (html, script) => run(html.replace('</body>', () => script + '</body>'), ['--dump-dom'])
+  assert.equal(dump(gallery, searchTest).match(/<body data-search="([^"]+)"/)?.[1], 'ok')
+  assert.equal(dump(sample, sampleTest).match(/<body data-sample="([^"]+)"/)?.[1], 'ok')
+  console.log('見本帳の検索・完成例の時間切替と差分 OK')
+})

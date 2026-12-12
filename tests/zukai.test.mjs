@@ -73,8 +73,8 @@ test('棚の追加・型のエスケープ。標準見本には個人・案件�
   write('.zukai/settings.md', '社名・部署: 非公開')
   tool('gallery', ['std.html', '--standard'])
   assert.ok(output('std.html') === read(path.join(root, 'assets/gallery.html')), '標準見本を更新してください')
-  assert.match(output('std.html'), /48 種類の図/)
-  assert.match(output('std.html'), /24 種類の絵/)
+  assert.match(output('std.html'), /56 種類の図/)
+  assert.match(output('std.html'), /48 種類の絵/)
 })
 test('案件の設定 → プリセット。禁止語を合算し同名出力を保護', t => {
   const { write, tool, output } = fixture(t)
@@ -138,4 +138,25 @@ test('両方の入力先で使うヘルプは配布ファイルだけで完結�
   assert.ok(html.includes('$zukai') && html.includes('/zukai'))
   assert.match(read(path.join(root, 'SKILL.md')), /references\/help.md/)
   for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(code)
+})
+
+test('完成例は標準の部品と一致し、単体で開ける', async () => {
+  const { sample } = await import('../tools/sample.mjs')
+  const html = sample()
+  assert.ok(html === read(path.join(root, '../../docs/examples/shipping.html')), '完成例を再生成してください')
+  assert.deepEqual(inspect(html).errors, [])
+  assert.match(html, /架空のサンプル/)
+  assert.doesNotMatch(html, /<(?:script|link|img|iframe)\b[^>]*(?:src|href)=|@import|fetch\(/i)
+  for (const cls of ['z-route', 'z-times', 'z-impact', 'z-results']) assert.ok(html.includes(cls))
+})
+test('追加の図を見本帳から探せる。標準アイコンの ID は一意', () => {
+  const src = read(path.join(root, 'assets/gallery.html'))
+  const ids = [...src.matchAll(/<symbol id="([^"]+)"/g)].map(m => m[1])
+  assert.equal(ids.length, 48)
+  assert.equal(new Set(ids).size, ids.length)
+  const data = read(path.join(root, 'references/parts-data.md'))
+  const titles = [...data.matchAll(/^## (.+)$/gm)]
+  assert.equal(titles.length, 8)
+  for (const [, title] of titles) assert.ok(src.includes('<h2>' + title + '</h2>'))
+  assert.ok(src.includes('id="find-part"'))
 })

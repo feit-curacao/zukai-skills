@@ -6,7 +6,8 @@ const graphics = new Set(`seq two three four panel grid4 six cards fstrip papers
   flow bins hb enc cau tiles vs tline steps files sq loop swrow
   mbox out checks ask scroll
   cmp tcmp flip zm pipe arch lanes chl diff tree ring cause shot win
-  evidence sheet stm dec mx er trace dt qry run stage time gantt choose quad gloss icons`.split(/\s+/))
+  evidence sheet stm dec mx er trace dt qry run stage time gantt choose quad gloss icons
+  z-impact z-route z-times z-portion z-goal z-trend z-funnel z-results`.split(/\s+/))
 const voids = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '))
 const blocks = new Set('note lead warn done chk cap step best sc meta'.split(' '))
 

@@ -1,6 +1,6 @@
 # 図の型と見本帳
 
-標準の見本は `assets/gallery.html` を `runtime.md` の「開き方」で案内する。個別の見本は `runtime.md` の手順か `node scripts/gallery.mjs "見本.html" [--settings "プリセット.md"]` で作る。指定した色・ロゴ・絵・動きと、追加の型の一覧を確認する。特定の図が目的なら該当する見出しへのリンクを渡す。点検は `check.md`。
+標準の見本は `assets/gallery.html` を `runtime.md` の「開き方」で案内する。個別の見本は `runtime.md` の手順か `node scripts/gallery.mjs "見本.html" [--settings "プリセット.md"]` で作る。指定した色・ロゴ・絵・動きと、追加の型の一覧を確認する。見本帳の検索欄では見出し・説明・絵の名前・ID から絞り込める。特定の図が目的なら該当する見出しへのリンクを渡す。点検は `check.md`。
 
 ## 型を育てる
 
