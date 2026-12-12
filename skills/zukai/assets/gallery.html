@@ -56,6 +56,7 @@ a{color:var(--c);text-underline-offset:3px}
 /* 絵の一覧（見本帳） */
 .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px;margin-top:var(--gap-fig)}
 .icons>div{display:flex;flex-direction:column;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:16px 8px;background:var(--card)}
+.icons>div span{text-align:center;text-wrap:balance;font-size:14px}
 .icons svg{width:56px;height:56px;color:var(--c)}
 .new{background:color-mix(in srgb,var(--y) 16%,var(--bg))}
 .badge{display:inline-block;background:var(--k);color:var(--y);font-weight:700;font-size:14px;border-radius:6px;padding:2px 10px;margin-bottom:10px}
@@ -771,12 +772,99 @@ svg text{font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif;fill:var(--ink)}
   .diff,.pipe,.sq{break-inside:avoid}
   :root[data-theme]{color-scheme:light}
 }
+/* 数字とその根拠。parts-data.md の断片をそのまま使える。 */
+.z-impact,.z-times,.z-portion,.z-goal,.z-trend,.z-funnel,.z-results{margin:var(--gap-fig) 0 0;font-variant-numeric:tabular-nums;break-inside:avoid}
+.z-impact{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:var(--gap-group);padding:clamp(20px,3.5vw,48px);border-radius:22px;background:var(--ct);color:var(--ink)}
+.z-impact figcaption{display:grid;gap:var(--gap-note);justify-items:start}
+.z-impact figcaption>b{font-size:clamp(16px,1.6vw,21px)}
+.z-impact .z-amount{display:flex;align-items:baseline;gap:.2em;white-space:nowrap;font-size:clamp(44px,6vw,82px);font-weight:900;line-height:1.08;letter-spacing:-.05em}
+.z-amount small{font-size:.4em;letter-spacing:0;margin-left:.14em}
+.z-amount svg{width:.72em;height:.72em;align-self:center;color:var(--sub)}
+.z-amount strong{color:var(--c);font-size:1.24em}
+.z-impact mark{display:inline-block;background:var(--y);color:var(--k);padding:3px 12px;font-weight:700;border-radius:6px}
+.z-impact .z-art{display:block;width:100%;max-width:510px;justify-self:center}
+@media(max-width:760px){
+  .z-impact{grid-template-columns:1fr;gap:var(--gap-note)}
+  .z-impact .z-amount{font-size:clamp(39px,12vw,64px)}
+  .z-impact .z-art{max-width:400px}
+}
+.z-route.pipe.focus{background:var(--bg);border:0;padding:0;gap:var(--gap-note)}
+.z-route.pipe.focus .pn{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.z-route.pipe.focus .pn svg{width:48px;height:48px}
+.z-route.pipe.focus .pn>b{font-size:19px}
+.z-route.pipe.focus .pa{--ac:var(--c)}
+.z-route.pipe.focus .pa b{color:var(--c)}
+.z-route.pipe.focus .pn:last-child{background:var(--ct);border-color:var(--ct);color:var(--c)}
+.z-route+.playback{justify-content:flex-start}
+.z-times{padding:var(--gap-fig);border:1px solid var(--line);border-radius:16px;display:grid;gap:var(--gap-fig)}
+.z-times legend{padding:0 8px;font-size:15px;font-weight:700;color:var(--sub)}
+.z-times .z-pick{display:flex;gap:8px;flex-wrap:wrap}
+.z-pick label{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px}
+.z-pick label:has(:checked){background:var(--ct);color:var(--c);border-color:currentColor;font-weight:700}
+@media(max-width:480px){
+  .z-times{padding:var(--gap-note)}
+  .z-times .z-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .z-pick label{justify-content:center;gap:4px;font-size:14px;padding:8px 2px}
+  .z-times .z-track{column-gap:6px}
+  .z-track span{font-size:14px}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  html:not([data-motion="off"]):not([data-motion="manual"]) .z-art [stroke-dasharray]{animation:z-deliver 1.7s ease-out both}
+  @keyframes z-deliver{from{stroke-dashoffset:135;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+}
+.z-pick input{accent-color:var(--c);margin:0;width:16px;height:16px}
+.z-times .z-track{display:grid;gap:var(--gap-note);grid-template-columns:1fr auto;align-items:baseline}
+.z-track strong{font-size:22px}
+.z-track span{color:var(--sub);font-size:15px}
+.z-track .z-scale{display:flex;grid-column:1/-1;background:var(--card);border-radius:6px;overflow:hidden;height:26px}
+.z-scale i{display:block;width:var(--size);background:var(--c)}
+.z-scale i:first-child{background:repeating-linear-gradient(-45deg,var(--sub) 0 4px,transparent 4px 7px)}
+@media screen{
+  .z-times:has(.z-before:checked) .z-track:last-child,
+  .z-times:has(.z-after:checked) .z-track:nth-last-child(2){display:none}
+}
+@media print{.z-times .z-pick{display:none}}
+.z-portion,.z-goal,.z-funnel,.z-trend,.z-results{display:grid;gap:var(--gap-note)}
+.z-portion .z-strip{display:flex;height:32px;overflow:hidden;border-radius:7px;background:var(--card)}
+.z-strip i{width:var(--size);background:var(--c)}
+.z-strip i+i{background:var(--m);border-left:2px solid var(--bg)}
+.z-strip i+i+i{background:var(--sub)}
+.z-portion figcaption{display:flex;flex-wrap:wrap;gap:var(--gap-note) var(--gap-group)}
+.z-portion b{display:inline-flex;align-items:center;gap:8px}
+.z-portion b::before{content:"";width:13px;height:13px;background:var(--c);border-radius:3px}
+.z-portion b+b::before{background:var(--m)}
+.z-portion b+b+b::before{background:var(--sub)}
+.z-goal{padding:var(--gap-fig);background:var(--card);border-radius:14px}
+.z-goal figcaption,.z-goal div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--gap-note)}
+.z-goal figcaption b{font-size:19px;color:var(--c)}
+.z-goal .z-meter{background:var(--line);height:20px;border-radius:5px;position:relative}
+.z-meter::before{content:"";border-radius:inherit;width:var(--value);background:var(--c)}
+.z-meter::after{content:"";width:4px;position:absolute;top:-6px;bottom:-6px;left:var(--goal);background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.z-trend{max-width:700px}
+.z-trend svg{display:block;width:100%;color:var(--c)}
+.z-trend figcaption{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:14px;color:var(--sub)}
+.z-trend b{display:block;color:var(--ink);font-size:16px}
+.z-funnel>div{display:grid;grid-template-columns:minmax(5em,1fr) minmax(0,4fr) auto;align-items:center;gap:var(--gap-note)}
+.z-funnel i{height:28px;background:linear-gradient(to right,var(--c) var(--size),var(--card) var(--size));border-radius:5px}
+.z-funnel strong{min-width:5em;text-align:right}
+.z-results{grid-template-columns:repeat(auto-fit,minmax(min(100%,224px),1fr))}
+.z-results>div{display:grid;grid-template-columns:auto 1fr;gap:6px var(--gap-note);align-items:center;border:1px solid var(--line);border-radius:14px;padding:var(--gap-fig);overflow-wrap:anywhere}
+.z-results svg{width:32px;height:32px;color:var(--c)}
+.z-results .note,.z-results strong{grid-column:1/-1}
+.z-results strong{font-size:15px;color:var(--c)}
+.z-results .z-open strong,.z-results .z-open svg{color:var(--m)}
+@media print{.z-impact,.z-times,.z-portion,.z-goal,.z-trend,.z-funnel,.z-results{print-color-adjust:exact}}
+
 #zukai-inspection{position:fixed;bottom:12px;right:12px;z-index:1000;max-width:min(420px,92vw);max-height:45vh;padding:12px 16px;background:var(--ink);color:var(--bg);border-radius:12px;overflow:auto;overflow-wrap:anywhere;font-size:15px}
 #zukai-inspection summary{cursor:pointer;font-weight:700}
 #zukai-inspection ol{padding-left:20px}
 @media print{#zukai-inspection{display:none}}
 
 .gx{margin-top:var(--gap-fig)}
+.find-parts:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:var(--gap-note);margin-top:var(--gap-fig)}
+.find-parts input{font:inherit;padding:9px 14px;border:1px solid var(--wire);border-radius:10px;color:var(--ink);background:var(--bg);width:min(100%,340px)}
+.icons>div[hidden]{display:none}
+@media print{.find-parts:not([hidden]){display:none}}
 </style>
 <script>
 /* 一度に一つの矢印。JS が使えないときは静止図のまま。 */
@@ -1015,14 +1103,40 @@ document.addEventListener("DOMContentLoaded", () => {
     <symbol id="test" viewBox="0 0 32 32" data-label="テスト・検証"><g fill="var(--bg)" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="20" height="24" rx="3"/><rect x="11" y="3" width="10" height="5" rx="2"/><path d="m11 18 4 4 7-8" fill="none"/></g></symbol>
     <symbol id="branch" viewBox="0 0 32 32" data-label="分岐・変更"><g fill="var(--bg)" stroke="currentColor" stroke-width="2.3"><path d="M8 7v18m0-2c0-10 16-2 16-14" fill="none"/><circle cx="8" cy="6" r="3"/><circle cx="8" cy="26" r="3"/><circle cx="24" cy="7" r="3"/></g></symbol>
     <symbol id="photo" viewBox="0 0 32 32" data-label="画像・撮影記録"><g fill="var(--bg)" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><rect x="3" y="5" width="26" height="22" rx="3"/><circle cx="21" cy="12" r="2.5"/><path d="m4 23 8-10 7 9 4-4 6 7" fill="none"/></g></symbol>
+<symbol id="phone" viewBox="0 0 30 30" data-label="スマートフォン"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="16" height="24" rx="3"/><path d="M13 6h4M14 23h2"/></g></symbol>
+    <symbol id="mail" viewBox="0 0 30 30" data-label="メール"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="25" height="19" rx="3"/><path d="m4 8 11 9L26 8"/></g></symbol>
+    <symbol id="bell" viewBox="0 0 30 30" data-label="通知"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h22l-3-5v-5a8 8 0 0 0-16 0v5zM12 25a4 4 0 0 0 6 0M15 4V2"/></g></symbol>
+    <symbol id="chat" viewBox="0 0 30 30" data-label="相談・コメント"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22v5l7-5h8a4 4 0 0 0 4-4V8a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4zM9 11h12M9 16h7"/></g></symbol>
+    <symbol id="team" viewBox="0 0 30 30" data-label="チーム"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="9" r="5"/><path d="M3 25v-2a8 6 0 0 1 16 0v2M20 5a5 5 0 0 1 0 9M22 17q5 1 5 7v1"/></g></symbol>
+    <symbol id="calendar" viewBox="0 0 30 30" data-label="予定・期日"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="24" height="21" rx="3"/><path d="M9 3v6M21 3v6M3 13h24m-18 7 4 3 7-6"/></g></symbol>
+    <symbol id="parcel" viewBox="0 0 30 30" data-label="荷物・商品"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 2 12 6v14l-12 6-12-6V8zM3 8l12 6 12-6M15 14v14M9 5l12 6v5"/></g></symbol>
+    <symbol id="truck" viewBox="0 0 30 30" data-label="配送・出荷"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22H2V7h16v15h-7m7-10h5l5 6v4h-2m-8 0h2M23 12v6h5"/><circle cx="8" cy="22" r="3"/><circle cx="23" cy="22" r="3"/></g></symbol>
+    <symbol id="shop" viewBox="0 0 30 30" data-label="店舗"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h24l-3-7H6zM3 11a4 4 0 0 0 8 0 4 4 0 0 0 8 0 4 4 0 0 0 8 0M5 15v11h20V15M11 26v-7h6v7"/></g></symbol>
+    <symbol id="cart" viewBox="0 0 30 30" data-label="カート・購入"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h4l4 15h14l3-11H7"/><circle cx="12" cy="24" r="2"/><circle cx="22" cy="24" r="2"/></g></symbol>
+    <symbol id="card" viewBox="0 0 30 30" data-label="決済"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="25" height="19" rx="3"/><path d="M3 12h24M8 19h5"/></g></symbol>
+    <symbol id="pin" viewBox="0 0 30 30" data-label="場所・拠点"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M25 12q0 7-10 16Q5 19 5 12a10 10 0 0 1 20 0Z"/><circle cx="15" cy="12" r="3.5"/></g></symbol>
+    <symbol id="cloud" viewBox="0 0 30 30" data-label="クラウド"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 24a7 7 0 0 1-1-14 9 9 0 0 1 17 3 6 6 0 0 1-3 11Z"/></g></symbol>
+    <symbol id="api" viewBox="0 0 30 30" data-label="API・接続"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-6 7 6 7M21 8l6 7-6 7M18 5l-6 20"/></g></symbol>
+    <symbol id="sync" viewBox="0 0 30 30" data-label="同期・再試行"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 12A11 11 0 0 0 6 9l-2 3m0-7v7h7M4 18a11 11 0 0 0 20 3l2-3m0 7v-7h-7"/></g></symbol>
+    <symbol id="shield" viewBox="0 0 30 30" data-label="保護・承認"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2 4 6v8q0 8 11 14 11-6 11-14V6zM10 15l4 4 6-8"/></g></symbol>
+    <symbol id="bug" viewBox="0 0 30 30" data-label="不具合"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="18" rx="7"/><path d="m11 9-2-5m10 5 2-5M8 13 4 9m4 8H3m6 4-5 4m18-12 4-4m-4 8h5m-6 4 5 4M15 19v7"/></g></symbol>
+    <symbol id="rocket" viewBox="0 0 30 30" data-label="公開・リリース"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16C10 9 18 3 27 3q0 13-13 18zM13 9H8l-5 6 6 1m12 1v5l-6 5-1-6M8 22l-4 4"/> <circle cx="20" cy="10" r="2"/></g></symbol>
+    <symbol id="chart" viewBox="0 0 30 30" data-label="推移・分析"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v22h23M9 18l6-7 5 3 7-9m-6 0h6v6"/></g></symbol>
+    <symbol id="target" viewBox="0 0 30 30" data-label="目標"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="16" r="11"/><circle cx="14" cy="16" r="5.5"/><path d="M14 16 27 3m-6 1v5h5"/></g></symbol>
+    <symbol id="book" viewBox="0 0 30 30" data-label="資料・手順書"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7Q9 3 3 5v19q6-2 12 2 6-4 12-2V5q-6-2-12 2zM15 7v19"/></g></symbol>
+    <symbol id="budget" viewBox="0 0 30 30" data-label="費用・予算"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="15" r="12"/><path d="m10 8 5 7 5-7m-5 7v8m-5-8h10m-10 4h10"/></g></symbol>
+    <symbol id="timer" viewBox="0 0 30 30" data-label="所要時間"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="17" r="10.5"/><path d="M12 2h6m-3 0v4m8 4 3-3m-11 5v5l4 2"/></g></symbol>
+    <symbol id="checklist" viewBox="0 0 30 30" data-label="確認項目"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="18" height="22" rx="2"/><rect x="11" y="2.5" width="8" height="5" rx="1.5" fill="var(--bg)"/><path d="m10 14 2 2 3-4m3 2h2m-10 7h10"/></g></symbol>
   </defs>
 </svg>
 
 <header class="band"><div class="in"><div class="top"><div>
-<h1>図解の部品見本</h1><p class="lead">48 種類の図と部品。使いたいものを選べます</p>
+<h1>図解の部品見本</h1><p class="lead">56 種類の図と部品。使いたいものを選べます</p>
 <p class="meta">図中の名称・数値は架空の例です。</p></div>
-<div class="bar" aria-label="色の見方"><div class="sw-c">自分の側<b>シアン</b></div><div class="sw-m">相手<b>マゼンタ</b></div><div class="sw-y">変更点<b>イエロー</b></div><div class="sw-k">気をつける<b>黒×黄</b></div></div></div></div></header>
-<nav class="nav" aria-label="部品へ移動"><a href="#p48">変更点を一つに絞った流れ</a><a href="#p1">記号</a><a href="#p2">最初の大きな図</a><a href="#p3">手順の流れ</a><a href="#p4">今と直したあと・案の比べ</a><a href="#p5">やりとりの順番（シーケンス図）</a><a href="#p6">画面の部品</a><a href="#p7">場面ごとのカード</a><a href="#p8">フラグ・桁の帯</a><a href="#p9">ファイルの中身</a><a href="#p10">使う列と使わない列</a><a href="#p11">仕分け</a><a href="#p12">数の比べ</a><a href="#p13">気をつける所</a><a href="#p14">直すファイルと、ほかの作業</a><a href="#p15">確かめたこと・質問と答え</a><a href="#p16">新しく足した中身</a><a href="#p17">次にやること</a><a href="#p18">共通の小さな部品</a><a href="#p19">対照表（1 行ずつ比べる）</a><a href="#p20">時系列の比べ（同じ時間の軸に 2 本）</a><a href="#p21">切り替え（同じ形の図を入れ替える）</a><a href="#p22">流れの中の「ここを直す」と拡大</a><a href="#p23">データの流れ（絵つき）</a><a href="#p24">構成図</a><a href="#p25">誰が何をするか</a><a href="#p26">変えるファイル（何を・なぜ）</a><a href="#p27">ソースの差分</a><a href="#p28">呼び出しの木</a><a href="#p29">影響の広がり</a><a href="#p30">原因をたどる</a><a href="#p31">画面の見本</a><a href="#p32">帳票のシート</a><a href="#p33">状態の移り変わり</a><a href="#p34">分かれ道</a><a href="#p35">判定の表・テストの表</a><a href="#p36">表のつながり・表の変更</a><a href="#p37">データの出どころ</a><a href="#p38">行の変化</a><a href="#p39">SQL を絵で</a><a href="#p40">本番の変更の手順</a><a href="#p41">案件の進み具合</a><a href="#p42">いつ・どの順に</a><a href="#p43">予定の帯</a><a href="#p44">決めてほしいこと</a><a href="#p45">2 つの物差しで置く</a><a href="#p46">用語の対応</a><a href="#p47">開くと出る細かいこと</a><a href="#icons">絵の一覧</a></nav>
+<div class="bar" aria-label="色の見方"><div class="sw-c">自分の側<b>シアン</b></div><div class="sw-m">相手<b>マゼンタ</b></div><div class="sw-y">変更点<b>イエロー</b></div><div class="sw-k">気をつける<b>黒×黄</b></div></div></div>
+<div class="find-parts" hidden><input id="find-part" type="search" aria-label="図と絵を検索" placeholder="図と絵を検索　例：通知、目標、API"><span class="note" role="status" id="found"></span></div>
+</div></header>
+<nav class="nav" aria-label="部品へ移動"><a href="#p48">変更点を一つに絞った流れ</a><a href="#p1">記号</a><a href="#p2">最初の大きな図</a><a href="#p3">手順の流れ</a><a href="#p4">今と直したあと・案の比べ</a><a href="#p5">やりとりの順番（シーケンス図）</a><a href="#p6">画面の部品</a><a href="#p7">場面ごとのカード</a><a href="#p8">フラグ・桁の帯</a><a href="#p9">ファイルの中身</a><a href="#p10">使う列と使わない列</a><a href="#p11">仕分け</a><a href="#p12">数の比べ</a><a href="#p13">気をつける所</a><a href="#p14">直すファイルと、ほかの作業</a><a href="#p15">確かめたこと・質問と答え</a><a href="#p16">新しく足した中身</a><a href="#p17">次にやること</a><a href="#p18">共通の小さな部品</a><a href="#p19">対照表（1 行ずつ比べる）</a><a href="#p20">時系列の比べ（同じ時間の軸に 2 本）</a><a href="#p21">切り替え（同じ形の図を入れ替える）</a><a href="#p22">流れの中の「ここを直す」と拡大</a><a href="#p23">データの流れ（絵つき）</a><a href="#p24">構成図</a><a href="#p25">誰が何をするか</a><a href="#p26">変えるファイル（何を・なぜ）</a><a href="#p27">ソースの差分</a><a href="#p28">呼び出しの木</a><a href="#p29">影響の広がり</a><a href="#p30">原因をたどる</a><a href="#p31">画面の見本</a><a href="#p32">帳票のシート</a><a href="#p33">状態の移り変わり</a><a href="#p34">分かれ道</a><a href="#p35">判定の表・テストの表</a><a href="#p36">表のつながり・表の変更</a><a href="#p37">データの出どころ</a><a href="#p38">行の変化</a><a href="#p39">SQL を絵で</a><a href="#p40">本番の変更の手順</a><a href="#p41">案件の進み具合</a><a href="#p42">いつ・どの順に</a><a href="#p43">予定の帯</a><a href="#p44">決めてほしいこと</a><a href="#p45">2 つの物差しで置く</a><a href="#p46">用語の対応</a><a href="#p47">開くと出る細かいこと</a><a href="#p49">時間短縮をひと目で伝える</a><a href="#p50">出来事をきっかけに動く通知</a><a href="#p51">待ち時間と処理時間の切り替え</a><a href="#p52">全体の内訳を一本の帯で見る</a><a href="#p53">目標線と実績</a><a href="#p54">折れ線で推移を見る</a><a href="#p55">段階ごとの到達人数</a><a href="#p56">テスト結果と未確認の範囲</a><a href="#icons">絵の一覧</a></nav>
 <section class="band" id="p48"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>変更点を一つに絞った流れ</h2><p class="note">同じ注文が届いたとき、二重に登録しない仕組み。黄色の枠が変更点。</p><div class="gx"><div class="pipe focus anim" role="img" aria-label="確定時に受付番号を照合し、初回だけ保存する">
   <div class="pn c"><svg viewBox="0 0 30 30"><use href="#win"/></svg><b>注文を確定</b><span class="note">同じ注文を再送</span></div>
   <div class="pa"><b>受付番号</b><i></i><span>送信時</span></div>
@@ -1543,9 +1657,137 @@ document.addEventListener("DOMContentLoaded", () => {
   <span><code class="p">make_csv.js</code> 88 行: 梱包の明細の表を読む</span>
 </div></details>
 </div></div></section>
-<section class="band" id="icons"><div class="in"><span class="tag">絵</span><h2>24 種類の絵から選ぶ</h2>
+<section class="band" id="p49"><div class="in"><span class="tag">数値と検証の部品</span><h2>時間短縮をひと目で伝える</h2><p class="note">変更前 → 変更後を同じ単位で。絵は何がどこへ届くかを示す。題材が違えば右の SVG を差し替える。</p><div class="gx"><figure class="z-impact">
+  <figcaption>
+    <b>出荷確定からメール送信まで</b>
+    <div class="z-amount" aria-label="30分から2分に短縮">
+      <span>30<small>分</small></span>
+      <svg aria-hidden="true" viewBox="0 0 48 48"><path d="M5 24h36M27 10l14 14-14 14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <strong>2<small>分</small></strong>
+    </div>
+    <mark>待ち時間を28分短縮</mark>
+  </figcaption>
+  <svg class="z-art" viewBox="0 0 480 208" role="img" aria-label="出荷をきっかけに購入者へメールを送信する">
+    <circle cx="102" cy="107" r="94" fill="var(--bg)" opacity=".6"/>
+    <circle cx="390" cy="103" r="88" fill="var(--bg)" opacity=".6"/>
+    <g fill="none" stroke="var(--c)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M18 172h181m135 16h117" opacity=".38"/>
+      <path d="M159 88C201 8 309 7 356 70" stroke-dasharray="5 10"/>
+      <path d="m340 67 19 6-3-19"/>
+      <path d="M49 81h99v73H49z" fill="var(--c)"/>
+      <path d="M148 101h33l22 27v26h-55z" fill="var(--bg)"/>
+      <path d="M163 103v25h38M21 101h15M10 118h26m-16 17h16"/>
+      <circle cx="76" cy="157" r="15" fill="var(--bg)"/><circle cx="176" cy="157" r="15" fill="var(--bg)"/>
+      <path d="M72 157h8m92 0h8" stroke-width="7"/>
+      <rect x="365" y="27" width="83" height="151" rx="15" fill="var(--bg)" stroke-width="5"/>
+      <path d="M397 39h19m-17 127h15"/>
+    </g>
+    <svg x="75" y="93" width="48" height="48" viewBox="0 0 30 30" color="var(--bg)" aria-hidden="true"><use href="#parcel"/></svg>
+    <g transform="translate(220 16) rotate(-10 38 27)" fill="var(--y)" stroke="var(--k)" stroke-width="3.5" stroke-linejoin="round">
+      <rect x="0" y="0" width="78" height="54" rx="7"/><path d="m3 4 36 29L75 4M3 51l25-25m47 25L50 26" fill="none"/>
+    </g>
+    <rect x="328" y="82" width="134" height="48" rx="10" fill="var(--m)"/>
+    <svg x="339" y="91" width="30" height="30" viewBox="0 0 30 30" color="var(--bg)" aria-hidden="true"><use href="#bell"/></svg>
+    <path d="M379 101h66m-66 11h43" stroke="var(--bg)" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+</figure>
+</div></div></section>
+<section class="band" id="p50"><div class="in"><span class="tag">数値と検証の部品</span><h2>出来事をきっかけに動く通知</h2><p class="note">何を受け取って何を渡すか、矢印を一つずつ追う。開始と終了の時刻を明記する。到着を測れない場合は送信までと書く。</p><div class="gx"><div class="pipe focus anim z-route" role="img" aria-label="出荷確定と同時に通知を登録し、2分後にメールを送信">
+  <div class="pn"><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#truck"/></svg><b>出荷を確定</b><span class="note">10:00</span></div>
+  <div class="pa"><b>出荷番号</b><i></i><span>確定時</span></div>
+  <div class="pn"><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#bell"/></svg><b>通知を登録</b><span class="note">10:00</span></div>
+  <div class="pa"><b>追跡リンク</b><i></i><span>送信処理</span></div>
+  <div class="pn"><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#mail"/></svg><b>メールを送信</b><span class="note">10:02</span></div>
+</div>
+</div></div></section>
+<section class="band" id="p51"><div class="in"><span class="tag">数値と検証の部品</span><h2>待ち時間と処理時間の切り替え</h2><p class="note">総時間を共通の目盛りで比較。斜線が待ち時間、実線が処理時間。複数配置ではラジオの name を組ごとに変える。</p><div class="gx"><fieldset class="z-times">
+  <legend>出荷を10:00に確定した場合</legend>
+  <div class="z-pick">
+    <label><input type="radio" name="elapsed" class="z-before">変更前</label>
+    <label><input type="radio" name="elapsed" class="z-after">変更後</label>
+    <label><input type="radio" name="elapsed" checked>両方</label>
+  </div>
+  <div class="z-track">
+    <b>変更前　手動登録</b><strong>30分</strong>
+    <div class="z-scale" aria-hidden="true"><i style="--size:93.333%"></i><i style="--size:6.667%"></i></div>
+    <span>待ち28分 ＋ 処理2分</span><span>10:30 送信</span>
+  </div>
+  <div class="z-track">
+    <b>変更後　自動登録</b><strong>2分</strong>
+    <div class="z-scale" aria-hidden="true"><i style="--size:0%"></i><i style="--size:6.667%"></i></div>
+    <span>待ち0分 ＋ 処理2分</span><span>10:02 送信</span>
+  </div>
+</fieldset>
+</div></div></section>
+<section class="band" id="p52"><div class="in"><span class="tag">数値と検証の部品</span><h2>全体の内訳を一本の帯で見る</h2><p class="note">同じ母集団の重複しない区分だけを並べる。合計は100%。色だけに頼らず凡例に件数と分母を書く。</p><div class="gx"><figure class="z-portion">
+  <div class="z-strip" aria-hidden="true"><i style="--size:70%"></i><i style="--size:20%"></i><i style="--size:10%"></i></div>
+  <figcaption><b>配送 70件</b><b>決済 20件</b><b>その他 10件</b><span>問い合わせ全100件</span></figcaption>
+</figure>
+</div></div></section>
+<section class="band" id="p53"><div class="in"><span class="tag">数値と検証の部品</span><h2>目標線と実績</h2><p class="note">棒は実績、縦線は目標。左端をゼロとし、上限に対する割合を --value と --goal に入れる。</p><div class="gx"><figure class="z-goal">
+  <figcaption><b>今月の完了率 85%</b><span>目標 90% まであと5ポイント</span></figcaption>
+  <div class="z-meter" style="--value:85%;--goal:90%" aria-hidden="true"></div>
+  <div class="note"><span>0%</span><span>100%</span></div>
+</figure>
+</div></div></section>
+<section class="band" id="p54"><div class="in"><span class="tag">数値と検証の部品</span><h2>折れ線で推移を見る</h2><p class="note">等間隔の時点を左から並べ、各点の値を下に置く。縦軸は 0〜40 件、y = 160 − 件数 × 3.5。欠測を線でつながない。</p><div class="gx"><figure class="z-trend">
+  <svg viewBox="0 0 600 174" role="img" aria-label="問い合わせ件数は月曜32件から金曜12件へ減少">
+    <path d="M60 20H540M60 90H540M60 160H540" stroke="var(--line)" stroke-width="2"/>
+    <path d="M60 48 180 76 300 62 420 104 540 118V160H60Z" fill="var(--ct)"/>
+    <g stroke="currentColor" stroke-width="5" fill="var(--bg)">
+      <polyline points="60,48 180,76 300,62 420,104 540,118" fill="none"/>
+      <circle cx="60" cy="48" r="7"/><circle cx="180" cy="76" r="7"/><circle cx="300" cy="62" r="7"/><circle cx="420" cy="104" r="7"/><circle cx="540" cy="118" r="7"/>
+    </g>
+  </svg>
+  <figcaption><span>月<b>32件</b></span><span>火<b>24件</b></span><span>水<b>28件</b></span><span>木<b>16件</b></span><span>金<b>12件</b></span></figcaption>
+</figure>
+</div></div></section>
+<section class="band" id="p55"><div class="in"><span class="tag">数値と検証の部品</span><h2>段階ごとの到達人数</h2><p class="note">同じ集団を追える場合に使う。最初の人数を100%とし、途中から分母を変えない。</p><div class="gx"><div class="z-funnel" role="group" aria-label="商品を見た200人のうち30人が購入">
+  <div><b>商品を閲覧</b><i style="--size:100%"></i><strong>200人</strong></div>
+  <div><b>カートへ</b><i style="--size:45%"></i><strong>90人</strong></div>
+  <div><b>購入手続き</b><i style="--size:25%"></i><strong>50人</strong></div>
+  <div><b>購入完了</b><i style="--size:15%"></i><strong>30人</strong></div>
+</div>
+</div></div></section>
+<section class="band" id="p56"><div class="in"><span class="tag">数値と検証の部品</span><h2>テスト結果と未確認の範囲</h2><p class="note">ケースごとに期待値・観測結果・状態を併記。未確認を合格数に含めない。画像がある場合は report.md に従う。</p><div class="gx"><div class="z-results">
+  <div><svg aria-hidden="true"><use href="#mail"/></svg><b>通常の出荷</b><span class="note">期待 1通 ／ 実際 1通</span><strong>✓ 合格</strong></div>
+  <div><svg aria-hidden="true"><use href="#sync"/></svg><b>同じ出荷を再登録</b><span class="note">期待 追加なし ／ 実際 追加なし</span><strong>✓ 合格</strong></div>
+  <div class="z-open"><svg aria-hidden="true"><use href="#phone"/></svg><b>端末での受信</b><span class="note">期待 1通 ／ 実機の記録なし</span><strong>未確認</strong></div>
+</div>
+</div></div></section>
+<section class="band" id="icons"><div class="in"><span class="tag">絵</span><h2>48 種類の絵から選ぶ</h2>
     <p class="note">使い方は &lt;use href="#名前"/&gt;。新しい絵は個人か案件の棚に SVG で保存できます。</p>
-    <div class="icons" role="img" aria-label="絵の見本"><div><svg viewBox="0 0 52 66" aria-hidden="true"><use href="#paper"/></svg><code class="p">#paper</code><span>紙・ファイル</span></div><div><svg viewBox="0 0 80 58" aria-hidden="true"><use href="#folder"/></svg><code class="p">#folder</code><span>フォルダ</span></div><div><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#gear"/></svg><code class="p">#gear</code><span>処理・取り込み（歯車）</span></div><div><svg viewBox="0 0 64 70" aria-hidden="true"><use href="#db"/></svg><code class="p">#db</code><span>DB</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#clock"/></svg><code class="p">#clock</code><span>時計・定期</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#disk"/></svg><code class="p">#disk</code><span>保存</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pen"/></svg><code class="p">#pen</code><span>書く・直す</span></div><div><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#mon"/></svg><code class="p">#mon</code><span>画面つきの PC（大きい絵）</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#win"/></svg><code class="p">#win</code><span>画面・ウィンドウ</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#tbl"/></svg><code class="p">#tbl</code><span>表（テーブル）</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#vw"/></svg><code class="p">#vw</code><span>ビュー</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#dw"/></svg><code class="p">#dw</code><span>画面の一覧</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#xls"/></svg><code class="p">#xls</code><span>Excel・表計算</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#key"/></svg><code class="p">#key</code><span>鍵・キー</span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#funnel"/></svg><code class="p">#funnel</code><span>絞る</span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#sort"/></svg><code class="p">#sort</code><span>並べる</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#person"/></svg><code class="p">#person</code><span>人</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#pc"/></svg><code class="p">#pc</code><span>PC</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#srv"/></svg><code class="p">#srv</code><span>サーバー</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#zoom"/></svg><code class="p">#zoom</code><span>虫めがね・拡大</span></div><div><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#queue"/></svg><code class="p">#queue</code><span>キュー・待ち行列</span></div><div><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#test"/></svg><code class="p">#test</code><span>テスト・検証</span></div><div><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#branch"/></svg><code class="p">#branch</code><span>分岐・変更</span></div><div><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#photo"/></svg><code class="p">#photo</code><span>画像・撮影記録</span></div></div></div></section>
+    <div class="icons" role="group" aria-label="絵の見本"><div><svg viewBox="0 0 52 66" aria-hidden="true"><use href="#paper"/></svg><code class="p">#paper</code><span>紙・ファイル</span></div><div><svg viewBox="0 0 80 58" aria-hidden="true"><use href="#folder"/></svg><code class="p">#folder</code><span>フォルダ</span></div><div><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#gear"/></svg><code class="p">#gear</code><span>処理・取り込み（歯車）</span></div><div><svg viewBox="0 0 64 70" aria-hidden="true"><use href="#db"/></svg><code class="p">#db</code><span>DB</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#clock"/></svg><code class="p">#clock</code><span>時計・定期</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#disk"/></svg><code class="p">#disk</code><span>保存</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pen"/></svg><code class="p">#pen</code><span>書く・直す</span></div><div><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#mon"/></svg><code class="p">#mon</code><span>画面つきの PC（大きい絵）</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#win"/></svg><code class="p">#win</code><span>画面・ウィンドウ</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#tbl"/></svg><code class="p">#tbl</code><span>表（テーブル）</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#vw"/></svg><code class="p">#vw</code><span>ビュー</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#dw"/></svg><code class="p">#dw</code><span>画面の一覧</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#xls"/></svg><code class="p">#xls</code><span>Excel・表計算</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#key"/></svg><code class="p">#key</code><span>鍵・キー</span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#funnel"/></svg><code class="p">#funnel</code><span>絞る</span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#sort"/></svg><code class="p">#sort</code><span>並べる</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#person"/></svg><code class="p">#person</code><span>人</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#pc"/></svg><code class="p">#pc</code><span>PC</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#srv"/></svg><code class="p">#srv</code><span>サーバー</span></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#zoom"/></svg><code class="p">#zoom</code><span>虫めがね・拡大</span></div><div><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#queue"/></svg><code class="p">#queue</code><span>キュー・待ち行列</span></div><div><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#test"/></svg><code class="p">#test</code><span>テスト・検証</span></div><div><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#branch"/></svg><code class="p">#branch</code><span>分岐・変更</span></div><div><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#photo"/></svg><code class="p">#photo</code><span>画像・撮影記録</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#phone"/></svg><code class="p">#phone</code><span>スマートフォン</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#mail"/></svg><code class="p">#mail</code><span>メール</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#bell"/></svg><code class="p">#bell</code><span>通知</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#chat"/></svg><code class="p">#chat</code><span>相談・コメント</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#team"/></svg><code class="p">#team</code><span>チーム</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#calendar"/></svg><code class="p">#calendar</code><span>予定・期日</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#parcel"/></svg><code class="p">#parcel</code><span>荷物・商品</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#truck"/></svg><code class="p">#truck</code><span>配送・出荷</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#shop"/></svg><code class="p">#shop</code><span>店舗</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#cart"/></svg><code class="p">#cart</code><span>カート・購入</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#card"/></svg><code class="p">#card</code><span>決済</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#pin"/></svg><code class="p">#pin</code><span>場所・拠点</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#cloud"/></svg><code class="p">#cloud</code><span>クラウド</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#api"/></svg><code class="p">#api</code><span>API・接続</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#sync"/></svg><code class="p">#sync</code><span>同期・再試行</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#shield"/></svg><code class="p">#shield</code><span>保護・承認</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#bug"/></svg><code class="p">#bug</code><span>不具合</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#rocket"/></svg><code class="p">#rocket</code><span>公開・リリース</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#chart"/></svg><code class="p">#chart</code><span>推移・分析</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#target"/></svg><code class="p">#target</code><span>目標</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#book"/></svg><code class="p">#book</code><span>資料・手順書</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#budget"/></svg><code class="p">#budget</code><span>費用・予算</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#timer"/></svg><code class="p">#timer</code><span>所要時間</span></div><div><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#checklist"/></svg><code class="p">#checklist</code><span>確認項目</span></div></div></div></section>
 <footer class="band"><div class="in foot"><p>気になる図があれば、見出しの名前を添えて「この図で説明して」と頼めます。</p></div></footer>
+<script>
+(() => {
+  const box = document.querySelector('#find-part')
+  const links = [...document.querySelectorAll('nav.nav a')]
+  const rows = links.map(a => [a, document.getElementById(a.hash.slice(1))])
+  const icons = [...document.querySelectorAll('.icons > div')]
+  const normalize = s => s.normalize('NFKC').toLowerCase()
+  function update() {
+    const words = normalize(box.value.trim()).split(/\s+/)
+    const matches = text => words.every(q => normalize(text).includes(q))
+    let visible = 0
+    for (const icon of icons) {
+      icon.hidden = !matches('絵 アイコン ' + icon.textContent)
+      if (!icon.hidden) visible++
+    }
+    let total = 0
+    for (const [a, section] of rows) {
+      const isIcons = section.id === 'icons'
+      const hit = isIcons ? visible > 0 : matches(section.textContent)
+      a.hidden = section.hidden = !hit
+      if (hit && !isIcons) total++
+    }
+    document.querySelector('#found').textContent = total + visible
+      ? '図・型 ' + total + ' 件　絵 ' + visible + ' 件' : '該当なし。別の言葉で検索してください。'
+  }
+  box.parentElement.hidden = false
+  box.addEventListener('input', update)
+  update()
+})()
+</script>
 </body>
 </html>

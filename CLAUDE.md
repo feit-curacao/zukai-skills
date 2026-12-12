@@ -12,7 +12,8 @@ Claude Code と Codex で使う zukai（文字が少なく余白の広い図解�
 | `skills/zukai/SKILL.md` | 依頼の読み分けと各モードへの案内 |
 | `skills/zukai/assets/help.html` | 目的別のヘルプ。入力先・コピー・JavaScript 無効時を確認 |
 | `skills/zukai/assets/base.html` | ひな形。部品の CSS と絵（SVG の symbol）は全部ここにある |
-| `skills/zukai/references/` | 作成 `make.md`、型 `recipes.md`、部品 `parts.md`・`parts-dev.md`、見た目と色の組 `style.md` |
+| `skills/zukai/references/` | 作成 `make.md`、型 `recipes.md`、部品 `parts.md`・`parts-dev.md`・`parts-data.md`、見た目と色の組 `style.md` |
+| `tools/sample.mjs` | 標準のひな形と数値の部品から `docs/examples/shipping.html` を生成 |
 | `docs/images/` | README の絵（見本帳を撮ったもの） |
 | `skills/zukai/scripts/` | 点検 `check_explainer.mjs`、撮影と PDF `snap.mjs`、見本帳 `gallery.mjs`、絵の棚 `assets.mjs`、設定とプリセット `zsettings.mjs` |
 
@@ -35,6 +36,7 @@ Claude Code と Codex で使う zukai（文字が少なく余白の広い図解�
 
 ```
 node skills/zukai/scripts/gallery.mjs <一時フォルダ>/gallery.html --standard
+node tools/sample.mjs <一時フォルダ>/shipping.html
 node skills/zukai/scripts/check_explainer.mjs <ページ.html>
 node skills/zukai/scripts/snap.mjs <ページ.html> --out <一時フォルダ>/snap --widths 1280,400
 node skills/zukai/scripts/snap.mjs <ページ.html> --out <一時フォルダ>/snap --widths 1280 --dark
@@ -44,6 +46,7 @@ claude plugin validate .
 ```
 
 - snap.mjs の ✕（はみ出し・小さい文字・同じ段なのにそろわない間）は 0 にする。check_explainer.mjs の ✕ も 0
+- ひな形や数値の部品を変えたら、生成した完成例を確認して `docs/examples/shipping.html` も更新。冒頭の表示が変われば `docs/images/shipping.png` を幅 1280px で撮り直す
 - 撮った絵は Read で目でも見る（PC・スマホ・暗い見た目）
 - GitHub に送ると `.github/workflows/check.yml` が JSON・JavaScript・見本帳の点検を走らせる。Chrome で再生・停止・前後の操作を確かめ、見本帳を計測。各表示の先頭 2 枚を 3 日間保存する
 - ページを 2 つ撮るときは `--out` を分ける（名前が同じになって上書きされることがある）
