@@ -1820,7 +1820,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     // 向かい合う右の端と左の端が同じ高さだと 1 本に見えるのでずらす
     const stubs = lanes.map((_, g) => list.flatMap(l => [l.from, l.to].filter(e => (e === l.from ? l.g1 : l.g2) === g)));
-    for (const ends of stubs) for (let pass = 0; pass < 3; pass++) for (const a of ends) for (const b of ends)
+    for (const ends of stubs) for (let turn = 0; turn < 3; turn++) for (const a of ends) for (const b of ends)
       if (a.side > 0 && b.side < 0 && Math.abs(a.y - b.y) < 7) b.y = a.y + 7;
     const far = list.filter(l => l.g1 !== l.g2), used = stubs.flat().map(e => e.y);
     const height = map.offsetHeight;
@@ -1868,7 +1868,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       return c;
     };
-    for (let pass = 0; pass < 6; pass++) lanes.forEach((slots, g) => {
+    for (let turn = 0; turn < 6; turn++) lanes.forEach((slots, g) => {
       for (let i = 0; i < slots.length; i++) for (let j = i + 1; j < slots.length; j++) {
         const before = cost();
         [slots[i], slots[j]] = [slots[j], slots[i]]; place(g);
