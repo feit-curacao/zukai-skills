@@ -12,7 +12,7 @@ Claude Code と Codex で使う zukai（文字が少なく余白の広い図解�
 | `skills/zukai/SKILL.md` | 依頼の読み分けと各モードへの案内 |
 | `skills/zukai/assets/help.html` | 目的別のヘルプ。入力先・コピー・JavaScript 無効時を確認 |
 | `skills/zukai/assets/base.html` | ひな形。部品の CSS と絵（SVG の symbol）は全部ここにある |
-| `skills/zukai/references/` | 作成 `make.md`、型 `recipes.md`、部品 `parts.md`・`parts-dev.md`・`parts-data.md`・`parts-screen.md`、短い回答 `engineering.md`、配色 `palettes/`、見た目と色の組 `style.md` |
+| `skills/zukai/references/` | 作成 `make.md`、型 `recipes.md`、部品の地図 `parts.md` と 1 部品 1 file の `parts/`、頁の書き方 `page.md`・直し方 `edit.md`、短い回答 `engineering.md`、配色 `palettes/`、見た目と色の組 `style.md` |
 | `tools/sample.mjs` | 標準のひな形と数値の部品から `docs/examples/shipping.html` を生成 |
 | `docs/images/` | README の絵（見本帳を撮ったもの） |
 | `skills/zukai/scripts/` | 点検 `check_explainer.mjs`、撮影と PDF `snap.mjs`、見本帳 `gallery.mjs`、絵の棚 `assets.mjs`、設定とプリセット `zsettings.mjs` |

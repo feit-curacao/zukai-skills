@@ -78,6 +78,8 @@ export function apply(source, icons) {
 export function symbols(source) {
   return Array.from(source.matchAll(/<symbol id="([^"]+)" viewBox="([^"]+)"[^>]*>/g), ([tag, id, box]) =>
     ({ id, box, label: decode(tag.match(/data-label="([^"]*)"/)?.[1] || '') }))
+    // bf- は「前後の小さい絵」の組。1 つ置いて使う絵ではないので、棚の一覧に出さない
+    .filter(s => !s.id.startsWith('bf-'))
 }
 function preview(file, out) {
   const icon = symbol(file)

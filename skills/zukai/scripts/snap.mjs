@@ -29,12 +29,14 @@ export function withBrowser(given, work) {
   const dir = fs.mkdtempSync(path.join(temp, 'zukai-'))
   const local = name => path.join(dir, name)
   const target = name => wsl ? convert('-w', local(name)) : local(name)
+  // 画面なしで開くので表示先は渡さない。応答しない X や Wayland があると撮影が終わらない。
+  const { DISPLAY, WAYLAND_DISPLAY, ...env } = process.env
   function run(src, flags, hash = '') {
     fs.writeFileSync(local('page.html'), src)
     const url = wsl ? encodeURI('file:///' + target('page.html').replaceAll('\\', '/')) : pathToFileURL(local('page.html')).href
     const result = spawnSync(exe, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
       '--no-default-browser-check', '--user-data-dir=' + target('profile'), '--virtual-time-budget=8000', ...flags, url + hash],
-    { encoding: 'utf8', cwd: wsl ? '/mnt/c' : dir, timeout: 120000, maxBuffer: 64 * 1024 * 1024 })
+    { encoding: 'utf8', cwd: wsl ? '/mnt/c' : dir, env, timeout: 120000, maxBuffer: 64 * 1024 * 1024 })
     if (result.error || result.status !== 0) throw Error('測れなかった ' + (result.error?.message || result.stderr.slice(-400)))
     return result.stdout
   }
@@ -60,7 +62,7 @@ function measurement() {
     await document.fonts?.ready
     const el = parent.document.createElement('pre')
     el.id = '__snap'
-    el.textContent = JSON.stringify(measureZukai())
+    el.textContent = JSON.stringify({ ...measureZukai(), view: parent.innerHeight })
     parent.document.body.append(el)
   })</script>`
 }
@@ -74,10 +76,35 @@ function positive(v) {
   return Number(v)
 }
 
-cli(import.meta.url, ['browser', 'out', 'pdf', 'widths', 'tile', 'max-tiles'], ['dark'], ([file], opts) => {
+// 前の撮影の画像は撮る前に読んでおく（--out と同じフォルダなら上書きされる）。
+function previous(dir) {
+  if (!fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) throw Error('前の撮影のフォルダがありません ' + dir)
+  return new Map(fs.readdirSync(dir).filter(n => n.endsWith('.png')).map(n => [n, fs.readFileSync(path.join(dir, n))]))
+}
+// 中身が 1 バイトでも違えば「変わった」。無くなった画像は、今回撮った頁・幅・明暗の分だけ数える。
+function compare(before, dir, shots, prefixes) {
+  const changed = [], same = [], names = new Set()
+  for (const file of shots) {
+    const name = path.basename(file)
+    const old = before.get(name)
+    names.add(name)
+    if (old?.equals(fs.readFileSync(file))) same.push(file)
+    else changed.push(old ? file : file + '（新しい）')
+  }
+  const gone = [...before.keys()].sort().filter(n => !names.has(n) &&
+    prefixes.some(p => n.startsWith(p) && /^\d+\.png$/.test(n.slice(p.length)))).map(n => path.join(dir, n))
+  console.log(`前の撮影との比較: 変わった ${changed.length} 枚・前と同じ ${same.length} 枚・無くなった ${gone.length} 枚`)
+  for (const [label, files] of [['変わった（見る）', changed], ['前と同じ（見なくてよい）', same], ['無くなった', gone]]) {
+    if (files.length) console.log([label, ...files].join('\n  '))
+  }
+}
+
+cli(import.meta.url, ['browser', 'out', 'pdf', 'widths', 'tile', 'max-tiles', 'since'], ['dark'], ([file], opts) => {
   const source = opts.dark ? read(file).replace(/<html\b[^>]*>/i, tag =>
     tag.replace(/\sdata-theme=["'][^"']*["']/i, '').replace('>', ' data-theme="dark">')) : read(file)
   const stem = path.parse(file).name.replace(/[^\w.-]/g, '').replace(/^[-_.]+|[-_.]+$/g, '') || 'page'
+  const before = opts.since && !opts.pdf ? previous(opts.since) : null
+  const shots = [], prefixes = []
   withBrowser(opts.browser, ({ run, save }) => {
     if (opts.pdf) return save(source, opts.pdf, ['--no-pdf-header-footer'], true)
     const out = opts.out || fs.mkdtempSync(path.join(tmpdir(), 'zukai-snap-'))
@@ -92,18 +119,23 @@ cli(import.meta.url, ['browser', 'out', 'pdf', 'widths', 'tile', 'max-tiles'], [
       const info = JSON.parse(decode(data[1]))
       if (info.W !== w || !(info.H > 0)) throw Error('指定の幅で測れなかった')
       console.log(`${w}px × ${info.H}px`)
-      for (const [key, label] of Object.entries({ over: 'はみ出し', small: '小さい字', svgsmall: '図の小さい字', uneven: '余白', broken: '画像・参照' })) {
-        const values = info[key]
+      // 画面なしの Chrome は、窓の下の一部（約 87px）が写らない。その分だけ窓を高くして撮る
+      const lost = Math.max(0, 1000 - info.view)
+      for (const [key, label] of Object.entries({ over: 'はみ出し', small: '小さい字', svgsmall: '図の小さい字', uneven: '余白', broken: '画像・参照', lines: '引けない線' })) {
+        const values = info[key] || []
         problems += values.length
         console.log(values.length ? '✕' : '✓', label, values.length, '件', values.slice(0, 12).join('\n'))
       }
       for (let k = 0; k < Math.min(Math.ceil(info.H / tile), limit); k++) {
         const dest = path.join(out, `${stem}-${w}${opts.dark ? '-dark' : ''}-${k + 1}.png`)
-        save(frame(source, w, tile, k * tile, ''), dest, [size(tile)])
+        save(frame(source, w, tile, k * tile, ''), dest, [size(tile + lost)])
+        shots.push(dest)
       }
+      prefixes.push(`${stem}-${w}${opts.dark ? '-dark' : ''}-`)
       if (info.H > limit * tile) console.log(limit, '枚で打ち切り。続きは --max-tiles で指定')
     }
     console.log('問題', problems, '件')
+    if (before) compare(before, opts.since, shots, prefixes)
     if (problems) process.exitCode = 1
   })
 })

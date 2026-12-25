@@ -1,6 +1,5 @@
 import { withPicker } from './palettes.mjs'
-import path from 'node:path'
-import { cli, create, escape, read, root } from './common.mjs'
+import { catalog, cli, create, escape } from './common.mjs'
 import { template } from './page.mjs'
 import { symbols } from './assets.mjs'
 import { patterns } from './zsettings.mjs'
@@ -71,23 +70,22 @@ export function gallery(out, opts = {}) {
 @media print{.find-parts:not([hidden]){display:none}}
 </style>`)
   const bands = []
-  for (const [file, group] of [['parts.md', '基本の部品'], ['parts-dev.md', '開発の説明に使う部品'], ['parts-data.md', '数値と検証の部品'], ['parts-screen.md', '画面と検証の部品']]) {
-    const parts = read(path.join(root, 'references', file)).split(/^## (.+)$/m)
-    for (let i = 1; i < parts.length; i += 2) {
-      const title = escape(parts[i].trim())
-      const body = parts[i + 1]
-      const blocks = Array.from(body.matchAll(/```html\n([\s\S]*?)```/g), m => `<div class="gx">${example(m[1])}</div>`)
-      if (title === '最初の大きな図') blocks.unshift(strip(source.match(/<figure class="loop">[\s\S]*?<\/figure>/)[0]))
-      const html = blocks.join('') || marks(body)
-      if (!html) continue
-      const lead = clean(body.split('```')[0].split('\n').map(l => l.trim()).find(l => l && !/^[|<（-]/.test(l)) || '')
-      const note = lead ? `<p class="note">${escape(lead.length > 90 ? lead.slice(0, 88) + '…' : lead)}</p>` : ''
-      const badge = opts.new === file ? `<span class="badge">${escape(opts.date || '')} 追加</span> ` : ''
-      const content = `${badge}<span class="tag">${group}</span><h2>${title}</h2>${note}${html}`
-      const band = { id: 'p' + (bands.length + 1), title, content }
-      if (html.includes('class="pipe focus anim"')) bands.unshift(band)
-      else bands.push(band)
-    }
+  const groups = { 'parts.md': '基本の部品', 'parts-dev.md': '開発の説明に使う部品', 'parts-data.md': '数値と検証の部品', 'parts-screen.md': '画面と検証の部品' }
+  for (const { group: file, text } of catalog()) {
+    const group = groups[file]
+    const [, heading, body] = text.match(/^## (.+)\n([\s\S]*)$/)
+    const title = escape(heading.trim())
+    const blocks = Array.from(body.matchAll(/```html\n([\s\S]*?)```/g), m => `<div class="gx">${example(m[1])}</div>`)
+    if (title === '最初の大きな図') blocks.unshift(strip(source.match(/<figure class="loop">[\s\S]*?<\/figure>/)[0]))
+    const html = blocks.join('') || marks(body)
+    if (!html) continue
+    const lead = clean(body.split('```')[0].split('\n').map(l => l.trim()).find(l => l && !/^[|<（-]/.test(l)) || '')
+    const note = lead ? `<p class="note">${escape(lead.length > 90 ? lead.slice(0, 88) + '…' : lead)}</p>` : ''
+    const badge = opts.new === file ? `<span class="badge">${escape(opts.date || '')} 追加</span> ` : ''
+    const content = `${badge}<span class="tag">${group}</span><h2>${title}</h2>${note}${html}`
+    const band = { id: 'p' + (bands.length + 1), title, content }
+    if (html.includes('class="pipe focus anim"')) bands.unshift(band)
+    else bands.push(band)
   }
   const count = bands.length
   const custom = opts.standard ? [] : [...patterns(dir)]

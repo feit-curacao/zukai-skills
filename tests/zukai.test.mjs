@@ -5,7 +5,7 @@ import path from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { agentIdentity } from './authors.mjs'
-import { root, base, read } from '../skills/zukai/scripts/common.mjs'
+import { root, base, read, catalog } from '../skills/zukai/scripts/common.mjs'
 import { inspect } from '../skills/zukai/scripts/check_explainer.mjs'
 
 function fixture(t) {
@@ -73,7 +73,7 @@ test('棚の追加・型のエスケープ。標準見本には個人・案件�
   write('.zukai/settings.md', '社名・部署: 非公開')
   tool('gallery', ['std.html', '--standard'])
   assert.ok(output('std.html') === read(path.join(root, 'assets/gallery.html')), '標準見本を更新してください')
-  assert.match(output('std.html'), /62 種類の図/)
+  assert.match(output('std.html'), /72 種類の図/)
   assert.match(output('std.html'), /48 種類の絵/)
 })
 test('案件の設定 → プリセット。禁止語を合算し同名出力を保護', t => {
@@ -130,6 +130,45 @@ test('測れなかったら成功扱いしない', { skip: process.platform === 
   fs.chmodSync(fake, 0o700)
   assert.match(tool('snap', [base, '--browser', fake, '--widths', '400', '--out', 'test'], 1), /測れなかった/)
 })
+test('画面なしのブラウザーに表示先を渡さない', { skip: process.platform === 'win32' }, t => {
+  const { tool, write } = fixture(t)
+  const fake = write('fake-chrome', '#!/bin/sh\necho "表示先[$DISPLAY$WAYLAND_DISPLAY]" >&2\nexit 1\n')
+  fs.chmodSync(fake, 0o700)
+  const before = { DISPLAY: process.env.DISPLAY, WAYLAND_DISPLAY: process.env.WAYLAND_DISPLAY }
+  t.after(() => { for (const [k, v] of Object.entries(before)) v === undefined ? delete process.env[k] : process.env[k] = v })
+  Object.assign(process.env, { DISPLAY: ':99', WAYLAND_DISPLAY: 'wayland-99' })
+  assert.match(tool('snap', [base, '--browser', fake, '--widths', '400', '--out', 'test'], 1), /表示先\[\]/)
+})
+
+test('撮り直しは、前の撮影から変わった画像を知らせる', { skip: process.platform === 'win32' }, t => {
+  const { tool, write, cwd } = fixture(t)
+  // 代わりのブラウザー。高さ 2000px と答え、画像の中身には色のファイルと区切りの位置を書く
+  const fake = write('fake-chrome', `#!${process.execPath}
+const fs = require('node:fs'), url = require('node:url')
+const page = fs.readFileSync(url.fileURLToPath(process.argv.at(-1)), 'utf8')
+const width = Number(page.match(/<iframe width="(\\d+)"/)[1])
+const shot = process.argv.find(a => a.startsWith('--screenshot='))
+const offset = page.match(/margin-top:-(\\d+)px/)?.[1]
+if (shot) fs.writeFileSync(shot.slice(13), [width, offset, offset === '0' ? 'top' : fs.readFileSync(${JSON.stringify(path.join(cwd, 'color'))}, 'utf8')].join())
+else process.stdout.write('<pre id="__snap">' + JSON.stringify({ W: width, H: 2000, view: 1000, over: [], small: [], svgsmall: [], uneven: [], broken: [] }) + '</pre>')
+`)
+  fs.chmodSync(fake, 0o700)
+  write('color', 'red')
+  const snap = (...args) => tool('snap', ['page.html', '--browser', fake, ...args])
+  write('page.html', '<html><head></head><body></body></html>')
+  const plain = snap('--out', 'a', '--widths', '400,800')
+  assert.ok(plain.endsWith('問題 0 件\n'))
+  assert.match(snap('--out', 'b', '--widths', '400,800', '--since', 'a'), /変わった 0 枚・前と同じ 4 枚・無くなった 0 枚/)
+  // --out と同じフォルダでも、撮る前の画像と比べる。撮っていない幅は「無くなった」にしない
+  write('color', 'blue')
+  const again = snap('--out', 'a', '--widths', '400', '--since', 'a')
+  assert.match(again, /変わった 1 枚・前と同じ 1 枚・無くなった 0 枚/)
+  assert.match(again, /変わった（見る）\n  a[\\/]page-400-2\.png\n前と同じ/)
+  // 枚数が減ったら「無くなった」、前に無い画像は「変わった」。暗い見た目は明るい画像と混ぜない
+  assert.match(snap('--out', 'c', '--widths', '400', '--max-tiles', '1', '--since', 'b'), /無くなった 1 枚[^]*無くなった\n  b[\\/]page-400-2\.png/)
+  assert.match(snap('--out', 'd', '--widths', '400', '--dark', '--since', 'b'), /変わった 2 枚・前と同じ 0 枚・無くなった 0 枚[^]*page-400-dark-1\.png（新しい）/)
+  assert.match(tool('snap', ['page.html', '--browser', fake, '--since', 'none'], 1), /前の撮影のフォルダがありません/)
+})
 
 test('両方の入力先で使うヘルプは配布ファイルだけで完結する', () => {
   const html = read(path.join(root, 'assets/help.html'))
@@ -145,6 +184,14 @@ test('両方の入力先で使うヘルプは配布ファイルだけで完結�
   for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(code)
 })
 
+test('出し方が未指定なら、渡したあとに一度だけ確認する', () => {
+  const guide = read(path.join(root, 'references/runtime.md'))
+  assert.match(guide, /一度だけ確認する。[^\n]*「Artifact にもしますか？」[^\n]*「プレビューでも開きますか？」/)
+  assert.match(guide, /HTML は返事を待たずに渡す。[^\n]*作り直さない/)
+  assert.match(read(path.join(root, 'references/make.md')), /出し方の確認/)
+  assert.match(read(path.join(root, 'references/style-settings.md')), /ファイルのまま／プレビュー／Artifact／聞く/)
+})
+
 test('完成例は標準の部品と一致し、単体で開ける', async () => {
   const { sample } = await import('../tools/sample.mjs')
   const html = sample()
@@ -157,12 +204,12 @@ test('完成例は標準の部品と一致し、単体で開ける', async () =>
 test('追加の図を見本帳から探せる。標準アイコンの ID は一意', () => {
   const src = read(path.join(root, 'assets/gallery.html'))
   const ids = [...src.matchAll(/<symbol id="([^"]+)"/g)].map(m => m[1])
-  assert.equal(ids.length, 48)
+  // 前後の小さい絵（bf-）は、棚に並ぶ標準アイコンに数えない
+  assert.equal(ids.filter(id => !id.startsWith('bf-')).length, 48)
   assert.equal(new Set(ids).size, ids.length)
-  const data = read(path.join(root, 'references/parts-data.md'))
-  const titles = [...data.matchAll(/^## (.+)$/gm)]
-  assert.equal(titles.length, 8)
-  for (const [, title] of titles) assert.ok(src.includes('<h2>' + title + '</h2>'))
+  const data = catalog().filter(p => p.group === 'parts-data.md')
+  assert.equal(data.length, 9)
+  for (const { title } of data) assert.ok(src.includes('<h2>' + title + '</h2>'))
   assert.ok(src.includes('id="find-part"'))
 })
 

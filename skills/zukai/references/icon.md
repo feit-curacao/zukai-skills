@@ -1,6 +1,6 @@
 # 絵を描いて棚に保存する
 
-絵の棚と描き方は `references/style.md` の「絵（アイコン）」。先に読む。
+絵の棚と描き方は `references/style-icons.md`。先に読む。
 
 1. **今ある絵を見る**: 棚を直接見るか `node "scripts/assets.mjs" list`（名前・何の絵か・どの棚か）
    - 一覧だけなら、一覧を短く見せて終える
@@ -9,8 +9,8 @@
    - どの案件でも使う物（トラック・メール・スマホ など） → 自分の棚 `~/.zukai/icons/`
    - この案件だけの物（その会社の機械・製品・画面・帳票） → 案件の棚 `.zukai/icons/`（git に入れれば同じ案件の人も使える）
    - 標準の絵を自分好みに替える → 標準と同じ名前で、自分か案件の棚に置く（標準そのものは直さない）
-3. **描く**: style.md の「描き方」のとおりに SVG を書き、棚に `<名前>.svg` で置く。名前は英数字と `-`（例 `truck`・`sorting-machine`）。`<title>` に何の絵か（日本語）を書く
-4. **確かめる**　`runtime.md` の絵の見本か次の自動化を使う。
+3. **描く**: style-icons.md の「描き方」のとおりに SVG を書き、棚に `<名前>.svg` で置く。名前は英数字と `-`（例 `truck`・`sorting-machine`）。`<title>` に何の絵か（日本語）を書く
+4. **確かめる**　`parts-mode.md` の絵の見本か次の自動化を使う。
    ```bash
    node "scripts/assets.mjs" preview <棚>/<名前>.svg <一時フォルダ>/絵_<名前>.html
    node "scripts/snap.mjs" <一時フォルダ>/絵_<名前>.html --out <一時フォルダ>/snap --widths 1280 --max-tiles 1

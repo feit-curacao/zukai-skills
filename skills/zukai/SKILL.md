@@ -21,10 +21,11 @@ $ARGUMENTS
 
 | 頼まれたこと | 手順 |
 |---|---|
-| 図解、比較、作業指示、改修報告、前の資料の修正、指定のプリセットで作る | [作成](references/make.md)。改修・テスト記録は [報告](references/report.md) も読む |
-| 開発の調査・承認依頼・現状・バグ・差分・影響を図で答える | [作成](references/make.md) と [開発の短い回答](references/engineering.md)。画面や証跡は [画面と検証](references/parts-screen.md) |
+| 図解、比較、作業指示、改修報告、指定のプリセットで作る | [作成](references/make.md)。改修・テスト記録は[報告](references/report.md)も |
+| 出来た資料の直し | [直し](references/edit.md) |
+| 開発の調査・承認依頼・現状・バグ・差分・影響を図で答える | [作成](references/make.md) と [開発の短い回答](references/engineering.md)。証跡は[地図](references/parts.md) |
 | 配色の一覧・色見本、開発例を見たい | [見本帳](references/parts-mode.md)。色だけなら口調や読者を変えない |
-| 既存 HTML を開く・プレビューだけ | [開き方](references/runtime.md) に従って対象を表示。原本は変更しない |
+| 既存 HTML を開く・プレビューだけ | [開き方](references/runtime.md)に従い対象を表示。原本は変更しない |
 | 既存 HTML の点検・撮影・PDF 化 | [点検](references/check.md) |
 | プリセットを登録・編集・複製・改名・削除・一覧表示、使用するものを切り替える | [プリセット](references/preset.md) |
 | この案件の既定や用語・出力先を設定 | [案件設定](references/setup.md) |

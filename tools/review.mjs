@@ -1,6 +1,5 @@
-import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { root, cli, create, read } from '../skills/zukai/scripts/common.mjs'
+import { catalog, cli, create } from '../skills/zukai/scripts/common.mjs'
 import { template } from '../skills/zukai/scripts/page.mjs'
 import { shot } from '../skills/zukai/scripts/assets.mjs'
 import { withPicker } from '../skills/zukai/scripts/palettes.mjs'
@@ -11,7 +10,8 @@ export function review() {
     .replace(/<title>.*?<\/title>/, '<title>未発送の注文だけを表示｜画面変更とテスト記録</title>')
     .replace(/<meta name="claude:search".*?>/, '<meta name="claude:search" content="注文一覧の変更前後、絞り込みの流れ、デモの操作記録と次のテスト。">')
     .replace(/PICTURE 〈.*/, 'PICTURE Before and after screens, filtering and evidence')
-  const parts = read(path.join(root, 'references/parts-screen.md')).split('```html\n').slice(1)
+  const parts = catalog().filter(p => p.group === 'parts-screen.md')
+    .flatMap(p => p.text.split('```html\n').slice(1))
     .map(s => s.split('```')[0].trim())
   function part(key, ...images) {
     const block = parts.find(p => p.includes(key))

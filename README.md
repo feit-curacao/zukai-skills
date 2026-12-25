@@ -33,7 +33,7 @@
 
 </details>
 
-[画面変更とテスト記録をダウンロード](https://github.com/feit-curacao/zukai-skills/raw/refs/heads/main/docs/examples/review.html)　／　[画面・写真の部品](skills/zukai/references/parts-screen.md)
+[画面変更とテスト記録をダウンロード](https://github.com/feit-curacao/zukai-skills/raw/refs/heads/main/docs/examples/review.html)　／　[画面・写真の部品](skills/zukai/references/parts.md)
 
 ## 配色だけ切り替える
 
@@ -53,9 +53,9 @@ HTML をブラウザーで開いて「再生」「次へ」で通知を追い、
 
 [図とアイコンの見本帳をダウンロード](https://github.com/feit-curacao/zukai-skills/raw/refs/heads/main/skills/zukai/assets/gallery.html)　／　[資料の組み立て方](skills/zukai/references/recipes.md)
 
-- **図と部品 62 種類**　動く通知フロー、時間の内訳、折れ線、目標線、段階ごとの到達人数など
+- **図と部品 72 種類**　動く通知フロー、時間の内訳、折れ線、目標線、段階ごとの到達人数など
 - **アイコン 48 種類**　「通知」「配送」「API」などの言葉でも検索できます
-- **資料の型 21 種類**　改修報告、調査、定期レポート、作業指示など。読み手や会社は固定しません
+- **資料の型 23 種類**　改修報告、調査、定期レポート、作業指示など。読み手や会社は固定しません
 
 ## 迷ったら「ヘルプ」
 
@@ -103,7 +103,7 @@ HTML をブラウザーで開いて「再生」「次へ」で通知を追い、
 
 ## 作った資料を見る
 
-共通の出力はブラウザーで開ける HTML 1 枚です。どちらでも「プレビューで見せて」と頼めます。
+共通の出力はブラウザーで開ける HTML 1 枚です。どちらでも「プレビューで見せて」と頼めます。出し方を決めていないときは、HTML を渡したあとに一度だけ確認します（Claude Code は「Artifact にもしますか？」、Codex は「プレビューでも開きますか？」）。同じ HTML をそのまま出すので、作り直しはありません。案件設定の「出し方」に書けば確認は出ません。
 
 - **Claude Code**　[Artifacts](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them) を使える場合は「Artifact にして」と指定できます。
 - **Codex**　対応するデスクトップ環境では [HTML プレビュー](https://learn.chatgpt.com/docs/artifacts-viewer?surface=app) を利用できます。CLI では保存した HTML をブラウザーで開きます。クラウドの画面では、ファイルを取得できる場合にダウンロードして開けます。
@@ -132,7 +132,7 @@ HTML をブラウザーで開いて「再生」「次へ」で通知を追い、
 | SVG アイコン | `~/.zukai/icons/` | `.zukai/icons/` |
 | よく使う図の型 | `~/.zukai/patterns/` | `.zukai/patterns/` |
 
-`/zukai この案件の設定を変えたい`、`/zukai プリセットを一覧にして` でも操作できます。[設定例](skills/zukai/references/style.md) ／ [図の型を追加する](skills/zukai/references/parts-mode.md)
+`/zukai この案件の設定を変えたい`、`/zukai プリセットを一覧にして` でも操作できます。[設定例](skills/zukai/references/style-settings.md) ／ [図の型を追加する](skills/zukai/references/parts-mode.md)
 
 ## 必要なもの
 

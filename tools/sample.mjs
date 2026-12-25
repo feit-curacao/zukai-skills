@@ -1,6 +1,5 @@
 /** README の完成例を、標準のひな形と公開する部品から組み立てる。 */
-import path from 'node:path'
-import { root, cli, create, read } from '../skills/zukai/scripts/common.mjs'
+import { catalog, cli, create } from '../skills/zukai/scripts/common.mjs'
 import { template } from '../skills/zukai/scripts/page.mjs'
 
 export function sample() {
@@ -9,7 +8,8 @@ export function sample() {
     .replace(/<title>.*?<\/title>/, '<title>出荷通知の自動化｜改修報告のサンプル</title>')
     .replace(/<meta name="claude:search".*?>/, '<meta name="claude:search" content="出荷通知の登録を自動化した架空の改修報告です。送信までの流れ、短縮した時間の内訳と確認結果を示します。">')
     .replace(/PICTURE 〈.*/, 'PICTURE Dispatch to email, elapsed time and verification')
-  const parts = read(path.join(root, 'references/parts-data.md')).split('```html\n').slice(1)
+  const parts = catalog().filter(p => p.group === 'parts-data.md')
+    .flatMap(p => p.text.split('```html\n').slice(1))
     .map(s => s.split('```')[0].trim())
   const part = key => {
     const match = parts.filter(html => html.includes(key))

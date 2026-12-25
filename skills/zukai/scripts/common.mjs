@@ -12,6 +12,25 @@ export const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
 export const decode = text => text.replaceAll('&lt;', '<').replaceAll('&gt;', '>')
   .replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&')
+// 地図（references/parts.md）の行の順に、部品の説明を 1 件ずつ読む。group は組の名前（parts.md など）
+export function catalog() {
+  const rows = []
+  let group
+  for (const line of read(path.join(root, 'references/parts.md')).split('\n')) {
+    group = line.match(/^## .*（(parts[-a-z]*\.md)）$/)?.[1] || group
+    const [, when, title, classes, slug] = line.split('|').map(v => v.trim())
+    if (!group || !slug || !/^[a-z0-9-]+$/.test(slug) || /^-+$/.test(slug) || slug === 'file') continue
+    const text = read(path.join(root, 'references/parts', slug + '.md'))
+    rows.push({ group, when, title, slug, text, classes: Array.from(classes.matchAll(/`([^`]+)`/g), m => m[1]) })
+  }
+  return rows
+}
+// 索引（recipes.md・engineering.md）の順に、1 件ずつの file を読む
+export function entries(name) {
+  const index = read(path.join(root, 'references', name + '.md'))
+  return Array.from(index.matchAll(/^\| (.+) \| ([a-z0-9-]+) \|$/gm), ([, title, slug]) => slug === 'file' || /^-+$/.test(slug)
+    ? null : { title, slug, text: read(path.join(root, 'references', name, slug + '.md')) }).filter(Boolean)
+}
 export function create(file, source) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, source, { flag: 'wx' })
