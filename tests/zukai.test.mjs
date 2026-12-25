@@ -73,7 +73,7 @@ test('棚の追加・型のエスケープ。標準見本には個人・案件�
   write('.zukai/settings.md', '社名・部署: 非公開')
   tool('gallery', ['std.html', '--standard'])
   assert.ok(output('std.html') === read(path.join(root, 'assets/gallery.html')), '標準見本を更新してください')
-  assert.match(output('std.html'), /72 種類の図/)
+  assert.match(output('std.html'), /74 種類の図/)
   assert.match(output('std.html'), /48 種類の絵/)
 })
 test('案件の設定 → プリセット。禁止語を合算し同名出力を保護', t => {

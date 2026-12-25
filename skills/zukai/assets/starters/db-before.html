@@ -1,0 +1,53 @@
+<!-- 主役 -->
+<!-- 列 1 つが 1 行。足す class="add"・消す class="del"・中が変わる <del>前</del><ins>後</ins> -->
+<div class="mirror" data-was="今" data-now="これから" role="group" aria-label="〈表の名前〉の列。〈足す・変える・消す物と、そのままの物〉">
+  <ul>
+    <li><small>〈表の名前〉のキー</small><b>〈そのままの列〉</b></li>
+    <li><small>〈型を変える列〉</small><b><del>〈今の型〉</del><ins>〈変えた後の型〉</ins></b></li>
+    <li class="add"><small>〈型・空・既定〉</small><b>〈足す列〉</b></li>
+  </ul>
+</div>
+<!-- つながりが変わらなければ、ここから主役の終わりまで消す。名前と型は DDL か migration で確かめる。左の div が親の列、右が子の列（列は増やせる）。data-to は行き先の small の字。空を許さないなら nul を消す。空を許す nul・一意 uq・推定（制約が無い）guess、足す add・変える chg・消す del、多対多のつなぎは表に mm -->
+<p class="cap">〈子の表〉は〈親の表〉と、こうつながる</p>
+<div class="erd" role="group" aria-label="〈どの表がどの表に、何件つながるか〉">
+  <div><div class="tb"><div class="th">〈親の表〉<small>〈親の物理名〉</small></div><div class="cl k">〈キーの列〉<code>〈列名〉</code></div></div></div>
+  <div><div class="tb"><div class="th">〈子の表〉<small>〈子の物理名〉</small></div><div class="cl add nul" data-to="〈親の物理名〉">〈つなぐ列〉<code>〈つなぐ列名〉</code></div></div></div>
+</div>
+<!-- /主役 -->
+
+<section class="band">
+  <div class="in">
+    <h2>〈何〉はそのまま。〈こう見えれば〉出来上がり</h2>
+    <div class="two kinds">
+      <div class="panel"><b class="kh"><i aria-hidden="true">＝</i>そのままの物</b><span>〈今在る行・ほかの列・使っている画面〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">◎</i>出来上がりの確かめ方</b><span>〈件数・型・画面を、何で比べるか〉</span></div>
+    </div>
+    <p class="note">今在る行: 〈件数と、新しい列に入る値。数えていなければ「まだ数えていない」〉。戻し方: 〈戻す手順と、戻せなくなる点。未定なら「まだ決めていない」〉</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>〈どこ〉まで進めて、〈どの操作〉の前に声をかける</h2>
+    <div class="four kinds">
+      <div class="panel"><b class="kh"><i aria-hidden="true">✎</i>触る所</b><span>〈migration・使うコード〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">＝</i>触らない所</b><span>〈変えない表・データ〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">→</i>許可する操作</b><span>〈手元の DB で流す、など〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">!</i>止まる所</b><span>〈本番に流す前・件数が見立てと違う時〉</span></div>
+    </div>
+    <div class="checks"><div class="warn"><span class="hz">!</span>気になる事: 〈約束ではない心配。無ければこの行を消す〉</div></div>
+    <div class="call q"><p class="kind"><i aria-hidden="true">?</i><b>QUESTION</b><span>質問</span></p>
+      <div class="say"><b>よければ「はい」。違えば、どこが違うかを返してください</b><span class="note">〈「はい」で始める事。決めてもらう事が在る時は、この呼びかけを消して下の区切りを使う〉</span></div></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>先に、これを決めてください</h2>
+    <div class="cmp">
+      <div class="ch"><span>決めること</span><span>A（見立て）</span><span>B</span></div>
+      <div class="cr tb-key"><span class="k">Q1 〈決める事。無ければこの区切りを消す〉</span><span>〈A〉</span><span>〈B〉</span></div>
+    </div>
+    <p class="note">番号と A / B で返してください</p>
+  </div>
+</section>

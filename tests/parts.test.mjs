@@ -14,7 +14,7 @@ const files = dir => fs.readdirSync(ref(dir)).map(f => f.replace(/\.md$/, '')).s
 
 test('部品の地図・部品の file・base.html の class が一致する', () => {
   const parts = catalog()
-  assert.equal(parts.length, 72)
+  assert.equal(parts.length, 74)
   assert.deepEqual(parts.map(p => p.slug).sort(), files('parts'))
   const css = read(base).match(/<style>([\s\S]*?)<\/style>/)[1]
   for (const { slug, title, text, classes } of parts) {

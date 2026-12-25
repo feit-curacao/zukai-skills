@@ -8,7 +8,7 @@ const graphics = new Set(`z-change z-chain z-bars z-shot z-pair z-steps z-proof 
   cmp tcmp flip zm pipe arch lanes chl diff tree ring cause shot win
   evidence sheet stm dec mx er trace dt qry run stage time gantt choose quad gloss icons
   z-impact z-route z-times z-portion z-goal z-trend z-funnel z-results
-  relay z-less mirror`.split(/\s+/))
+  relay z-less mirror erd`.split(/\s+/))
 const voids = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '))
 // 前と後を言う見出し・札。「今のまま」「今回」などは当てない
 const when = /^(今|いま|前|後|あと|現在|現状|従来|変更前|変更後|直す前|直した後|変えた後|案の形|(直した|変えた|案の)(あと|後)|before|after)(?:の形)?(?=$|[\s:：・（(、／\/—-])/i
@@ -48,9 +48,27 @@ function checkRelay(relay, ids, errors, warnings) {
   if (bare.length) warnings.push(`${bare[0].at} 行　行の絵が同じなのに、担当の名前（.rl-by）の無い段が ${bare.length} 個`)
 }
 
+// ER 図 1 つ分。つながりの行き先は、同じ図の表の名前（.th の small）と列（code。省くと主キー .cl.k）
+function checkErd({ tables, refs }, errors, warnings) {
+  const names = tables.map(t => t.name)
+  for (const [i, name] of names.entries()) if (name && names.indexOf(name) !== i) warnings.push(`${tables[i].at} 行　ER 図に同じ名前の表が 2 つ　${name}（つながりの行き先が決まらない）`)
+  // 表の名前そのもの（dbo.orders）を先に見て、無ければ最後の . で表と列に分ける。空白は base.html と同じく除く
+  for (const { to, at } of refs) {
+    const key = to.replace(/\s+/g, '')
+    let table = tables.find(t => t.name === key), column = ''
+    if (!table && key.includes('.')) {
+      const dot = key.lastIndexOf('.')
+      column = key.slice(dot + 1)
+      table = tables.find(t => t.name === key.slice(0, dot))
+    }
+    const found = table && (column ? table.columns.includes(column) : table.key)
+    if (!found) errors.push(`${at} 行　ER 図のつながりの行き先が無い data-to="${to}"`)
+  }
+}
+
 // zukai の明示的な閉じタグを持つ HTML 用。スクリプト内の文字列や引用符内の > をタグとして扱わない。
 export function inspect(src, opts = {}, stop = []) {
-  const errors = [], warnings = [], sections = [], stack = [], refs = [], relays = []
+  const errors = [], warnings = [], sections = [], stack = [], refs = [], relays = [], erds = []
   const ids = new Set(), meta = new Map()
   let visible = 0, hidden = 0, peak = false
   let title = '', line = 1, text = '', pos = 0
@@ -80,6 +98,16 @@ export function inspect(src, opts = {}, stop = []) {
         continue
       }
       const body = text.slice(item.start)
+      const unsure = (item.okOne || item.okLine) && /まだ調べていない|まだ決めていない|確かめていない|未確認/.test(body)
+      if (unsure && item.okOne) {
+        fail('✓ の行が「確かめていない」と言っている　! か ✕ に替える')
+        const line = stack.findLast(s => s.tag === 'tr')
+        if (line) line.okFailed = true
+      } else if (unsure && !item.okFailed) warnings.push(`${item.at} 行　✓ の在る表の行に「確かめていない」が在る　✓ がどの列の事かを確かめる`)
+      // ER 図の表の名前と列の名前は、閉じた所で字が分かる
+      const table = stack.findLast(s => s.erdTable)?.erdTable
+      if (table && tag === 'small' && stack.at(-1)?.classes.includes('th')) table.name = body
+      if (table && tag === 'code') table.columns.push(body)
       // 「?」の説明は開くまで読まない。見出しにも外側の文の長さにも入れない
       // 段の中身（.peek）も同じ。押すと出る中身なので、長さの △ は当てない
       if (item.hint || item.peek) {
@@ -158,6 +186,23 @@ export function inspect(src, opts = {}, stop = []) {
     if (item.even || classes.some(c => rows.has(c))) item.kids = []
     item.pick = classes.includes('pick')
     stack.at(-1)?.kids?.push(item)
+    if (classes.includes('ok')) {
+      // ✓ が指す 1 件（.chk・表のセルなど。分からなければ、すぐ外の要素）。表は、同じ行の別の列も見る
+      const one = stack.findLast(s => /^(td|th|tr|li|p)$/.test(s.tag) || s.classes.includes('chk') || s.classes.includes('ev')) ?? stack.at(-1)
+      if (one) one.okOne = true
+      const line = stack.findLast(s => s.tag === 'tr')
+      if (line) line.okLine = true
+    }
+    if (classes.includes('f') && stack.some(s => s.classes.includes('hb')) && Number(attrs.style?.match(/(?:^|;)\s*width\s*:\s*([\d.]+)%/)?.[1]) > 100)
+      fail('棒の幅が 100% を超えている　大きい方を 100 にして、ほかの棒も直す')
+    if (classes.includes('erd')) erds.push(item.erd = { tables: [], refs: [] })
+    const erd = stack.findLast(s => s.erd)?.erd
+    if (erd) {
+      if (classes.includes('tb')) erd.tables.push(item.erdTable = { at, name: '', columns: [], key: false })
+      const table = stack.findLast(s => s.erdTable)?.erdTable
+      if (table && classes.includes('cl') && classes.includes('k')) table.key = true
+      if (classes.includes('cl') && attrs['data-to']) erd.refs.push({ to: attrs['data-to'], at })
+    }
     if (classes.includes('bfs')) item.bfs = 0
     const mirror = stack.findLast(s => s.mirror >= 0)
     if (mirror && (tag === 'ins' || tag === 'del' || (tag === 'li' && (classes.includes('add') || classes.includes('del'))))) mirror.mirror++
@@ -199,6 +244,7 @@ export function inspect(src, opts = {}, stop = []) {
   }
   for (const item of stack) errors.push(`${item.at} 行　<${item.tag}> が閉じていない`)
   for (const [id, at] of refs) if (!ids.has(id)) errors.push(`${at} 行　参照先が無い #${id}`)
+  for (const erd of erds) checkErd(erd, errors, warnings)
   for (const relay of relays) checkRelay(relay, ids, errors, warnings)
   if (!title) errors.push('<title> が無い')
   if (!meta.get('viewport')) errors.push('viewport が無い')

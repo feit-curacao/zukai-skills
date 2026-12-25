@@ -1,0 +1,54 @@
+<!-- 主役 -->
+<div class="two kinds">
+  <div class="panel"><b class="kh"><i aria-hidden="true">＝</i>外から見た動きは〈同じか。同じ・違う・未確認〉</b><span>〈使う人に見える動き〉</span><span>〈出力・画面〉</span></div>
+  <div class="panel"><b class="kh"><i aria-hidden="true">✎</i>変わったのは中の形</b><span>〈何を分ける・まとめる・消すか〉</span></div>
+</div>
+<div class="mirror" data-was="今まで" data-now="今" role="group" aria-label="〈中の形がどう変わるかを 1 文で〉">
+  <ul>
+    <li><b>〈残る部分〉</b></li>
+    <li><b><del>〈今の形〉</del><ins>〈後の形〉</ins></b></li>
+    <li class="del"><b>〈消す物。無ければこの行を消す〉</b></li>
+  </ul>
+</div>
+<!-- /主役 -->
+<div class="checks"><div class="warn"><span class="hz">!</span>計画と違う: 〈どこが、なぜ。違いが無ければこの行を消す〉</div></div>
+
+<nav class="nav" aria-label="ページ内の移動">
+  <a href="#checks">確かめた事</a><a href="#touched">触った所</a><a href="#next">残り</a>
+</nav>
+
+<section class="band" id="checks">
+  <div class="in">
+    <h2>〈外から見た動きは前後でどうだったか〉</h2>
+    <!-- 合わなければ class="ok" と ✓ を class="ng" と ✕ に、確かめていなければ class="hz" と ! に替える -->
+    <div class="checks">
+      <div class="chk"><span class="ok">✓</span><span><b>〈同じ入力で前後の結果〉</b><br>〈出力・値・画面・件数〉</span></div>
+      <div class="chk"><span class="ng">✕</span><span><b>〈失敗した物。無ければこの行を消す〉</b><br>〈出たエラー〉</span></div>
+      <div class="warn"><span class="hz">!</span>確かめていない: 〈飛ばした物と理由。無い時は「なし」〉</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="touched">
+  <div class="in">
+    <h2>触ったのは〈どこ〉だけ</h2>
+    <div class="chl">
+      <div><span class="op c">変更</span><b>〈画面・処理の名前〉</b><span>〈何がどう動くようになったか〉</span></div>
+    </div>
+    <details class="more"><summary>差分の要点</summary><div><span>〈要る時だけ。要らなければ details ごと消す〉</span></div></details>
+  </div>
+</section>
+
+<section class="band" id="next">
+  <div class="in">
+    <h2>次は〈誰が何をするか〉</h2>
+    <div class="steps">
+      <div class="step"><span class="no">1</span>〈人がする事。無ければ次の作業〉</div><span class="ar">→</span>
+      <div class="step"><span class="no">2</span>〈残り〉</div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="in foot"><p>〈出典・対象版・していないこと〉</p></div>
+</footer>

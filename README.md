@@ -35,6 +35,23 @@
 
 [画面変更とテスト記録をダウンロード](https://github.com/feit-curacao/zukai-skills/raw/refs/heads/main/docs/examples/review.html)　／　[画面・写真の部品](skills/zukai/references/parts.md)
 
+## 作業の前のカードと後の報告
+
+```text
+/zukai この作業を始める前のカードにして
+/zukai 終わったので、前のカードと同じ図で「今まで → 今」の報告にして
+```
+
+機能の追加・不具合・整理・調査・案の比べ・公開など 12 種類のひな形を埋めて作ります。
+
+## DB の構造
+
+```text
+/zukai この DB の表のつながりを ER 図にして。列と型は migration で確かめて
+```
+
+足す・変える・消す表と列に札が付きます。狭い画面では、線の代わりに「どの表へつながるか」が字で出ます。
+
 ## 配色だけ切り替える
 
 ![6組の主色・副色。各組の上段がライト、下段がダーク](docs/images/palettes.png)
@@ -53,7 +70,7 @@ HTML をブラウザーで開いて「再生」「次へ」で通知を追い、
 
 [図とアイコンの見本帳をダウンロード](https://github.com/feit-curacao/zukai-skills/raw/refs/heads/main/skills/zukai/assets/gallery.html)　／　[資料の組み立て方](skills/zukai/references/recipes.md)
 
-- **図と部品 72 種類**　動く通知フロー、時間の内訳、折れ線、目標線、段階ごとの到達人数など
+- **図と部品 74 種類**　動く通知フロー、時間の内訳、折れ線、目標線、段階ごとの到達人数など
 - **アイコン 48 種類**　「通知」「配送」「API」などの言葉でも検索できます
 - **資料の型 23 種類**　改修報告、調査、定期レポート、作業指示など。読み手や会社は固定しません
 

@@ -1,0 +1,58 @@
+<!-- 主役 -->
+<!-- before の図を残し、実際の結果に直す。列 1 つが 1 行。足す class="add"・消す class="del"・中が変わる <del>前</del><ins>後</ins> -->
+<div class="mirror" data-was="今まで" data-now="今" role="group" aria-label="〈表の名前〉の列。〈足す・変える・消す物と、そのままの物〉">
+  <ul>
+    <li><small>〈表の名前〉のキー</small><b>〈そのままの列〉</b></li>
+    <li><small>〈型を変える列〉</small><b><del>〈今の型〉</del><ins>〈変えた後の型〉</ins></b></li>
+    <li class="add"><small>〈型・空・既定〉</small><b>〈足す列〉</b></li>
+  </ul>
+</div>
+<!-- つながりが変わらなければ、ここから主役の終わりまで消す。名前と型は DDL か migration で確かめる。左の div が親の列、右が子の列（列は増やせる）。data-to は行き先の small の字。空を許さないなら nul を消す。空を許す nul・一意 uq・推定（制約が無い）guess、足す add・変える chg・消す del、多対多のつなぎは表に mm -->
+<p class="cap">〈子の表〉は〈親の表〉と、こうつながる</p>
+<div class="erd" role="group" aria-label="〈どの表がどの表に、何件つながるか〉">
+  <div><div class="tb"><div class="th">〈親の表〉<small>〈親の物理名〉</small></div><div class="cl k">〈キーの列〉<code>〈列名〉</code></div></div></div>
+  <div><div class="tb"><div class="th">〈子の表〉<small>〈子の物理名〉</small></div><div class="cl add nul" data-to="〈親の物理名〉">〈つなぐ列〉<code>〈つなぐ列名〉</code></div></div></div>
+</div>
+<!-- /主役 -->
+<div class="checks"><div class="warn"><span class="hz">!</span>計画と違う: 〈どこが、なぜ。違いが無ければこの行を消す〉</div></div>
+
+<nav class="nav" aria-label="ページ内の移動">
+  <a href="#checks">確かめた事</a><a href="#touched">触った所</a><a href="#next">残り</a>
+</nav>
+
+<section class="band" id="checks">
+  <div class="in">
+    <h2>〈何〉を確かめて、〈結果〉</h2>
+    <!-- 合わなければ class="ok" と ✓ を class="ng" と ✕ に、確かめていなければ class="hz" と ! に替える -->
+    <div class="checks">
+      <div class="chk"><span class="ok">✓</span><span><b>〈流した migration と DB〉</b><br>〈実際の出力〉</span></div>
+      <div class="chk"><span class="ok">✓</span><span><b>〈前後の件数と型〉</b><br>〈実際の値〉</span></div>
+      <div class="chk"><span class="ng">✕</span><span><b>〈失敗した物。無ければこの行を消す〉</b><br>〈出たエラー〉</span></div>
+      <div class="warn"><span class="hz">!</span>確かめていない: 〈本番の件数・流れる時間など。無い時は「なし」〉</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="touched">
+  <div class="in">
+    <h2>触ったのは〈どこ〉だけ</h2>
+    <div class="chl">
+      <div><span class="op c">変更</span><b>〈表・file の名前〉</b><span>〈何がどうなったか〉</span></div>
+    </div>
+    <div class="undo"><span class="hz">!</span><b>まずい時の戻し方</b>〈今も使える戻し方。戻せない物も書く〉</div>
+  </div>
+</section>
+
+<section class="band" id="next">
+  <div class="in">
+    <h2>次は〈誰が何をするか〉</h2>
+    <div class="steps">
+      <div class="step"><span class="no">1</span>〈人がする事。無ければ次の作業〉</div><span class="ar">→</span>
+      <div class="step"><span class="no">2</span>〈残り〉</div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="in foot"><p>〈読んだ物・対象版・していないこと〉</p></div>
+</footer>

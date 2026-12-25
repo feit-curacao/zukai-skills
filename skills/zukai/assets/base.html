@@ -770,6 +770,85 @@ svg text{font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif;fill:var(--ink)}
 .jn i{align-self:stretch;border-top:3px solid var(--ink)}
 @media(max-width:760px){.er{flex-direction:column;align-items:stretch}.tb{max-width:none}.jn{flex:none;flex-direction:row;justify-content:center;gap:10px;padding:2px 0}.jn i{order:-1;align-self:auto;border-top:0;border-left:3px solid var(--ink);height:38px}}
 
+/* ER 図: 列ごとの div に表のカード（.tb）を置く。つながりは列の data-to（行き先の表名）だけ。線と記号と凡例は下の script が作る。線が無いとき（script なし・狭い幅・印刷）は列の下の字で読む */
+.erd{position:relative;display:flex;flex-direction:column;gap:var(--gap-group);margin-top:var(--gap-fig);print-color-adjust:exact}
+.erd>div{display:flex;flex-direction:column;gap:var(--gap-group);min-width:0}
+.erd .tb{flex:none;max-width:none;break-inside:avoid}
+.erd .th,.erd .th small,.erd .cl,.erd .cl>code{min-width:0;overflow-wrap:anywhere}
+.erd .cl.k>code::before{content:"主キー "}
+.erd .cl[data-to]>code::before{content:"外部 "}
+.erd .cl[data-to].k>code::before{content:"主キー・外部 "}
+.erd .cl[data-to].guess>code::before{content:"推定 "}
+.erd .cl[data-to]::after{content:"→ " attr(data-to) "（多 対 1）";flex-basis:100%;font:13px/1.5 ui-monospace,Consolas,monospace;font-weight:400;color:var(--sub);overflow-wrap:anywhere}
+.erd .cl[data-to].nul::after{content:"→ " attr(data-to) "（多 対 0か1）"}
+.erd .cl[data-to].uq::after{content:"→ " attr(data-to) "（0か1 対 1）"}
+.erd .cl[data-to].uq.nul::after{content:"→ " attr(data-to) "（0か1 対 0か1）"}
+.erd .cl:is(.add,.chg,.del)::before,.erd .tb:is(.add,.chg,.del)>.th::before{content:"追加";flex:none;padding:0 6px;border-radius:4px;font-size:13px;font-weight:700;line-height:1.5;background:var(--c0);color:#fff}
+.erd .cl.chg::before,.erd .tb.chg>.th::before{content:"変更";background:var(--y);color:var(--k);box-shadow:inset 0 0 0 1.5px var(--k)}
+.erd .cl.del::before,.erd .tb.del>.th::before{content:"削除";background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--sub)}
+.erd .tb.add{border-width:4px}
+.erd .tb.add>.th::before{background:var(--bg);color:var(--ink)}
+.erd .tb.del{border-style:dashed;border-color:var(--sub)}
+.erd .tb.del>.th{background:var(--card);color:var(--ink)}
+.erd .tb.del>.cl{color:var(--sub);text-decoration:line-through}
+.erd .tb.mm>.th::after{content:"多対多をつなぐ表";flex-basis:100%;font-size:13px;font-weight:400}
+.erd-lg{display:flex;flex-wrap:wrap;gap:4px var(--gap-fig);margin-top:var(--gap-note);font-size:14px;color:var(--sub)}
+.erd-lg b{color:var(--ink)}
+.erd-lines{display:none}
+@media screen and (min-width:761px){
+  .erd{flex-direction:row;align-items:flex-start}
+  .erd>div{flex:1 1 0}
+  .erd-on{gap:0;padding-block:var(--erd-pt,8px) var(--erd-pb,8px)}
+  .erd-on>div+div{margin-left:var(--erd-g)}
+  .erd-on>.erd-lines{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .erd-on .cl.erd-drawn::after{display:none}
+}
+.erd-lines g{color:var(--ink)}
+.erd-lines g.erd-add{color:var(--c)}
+.erd-lines g.erd-del,.erd-lines g.erd-guess{color:var(--sub)}
+.erd-lines path{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.erd-lines path.erd-halo{stroke:var(--bg);stroke-width:8}
+.erd-lines .erd-add path:not(.erd-halo){stroke-width:3.5}
+.erd-lines .erd-chg path.erd-halo{stroke:var(--y)}
+.erd-lines .erd-guess path:not(.erd-halo){stroke-dasharray:7 5}
+.erd-lines rect{fill:var(--bg);stroke:currentColor;stroke-width:1.5}
+.erd-lines text{fill:var(--ink);font:700 13px/1 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;text-anchor:middle;dominant-baseline:central}
+.erd-lines .erd-add rect{fill:var(--c0)}
+.erd-lines .erd-add text{fill:#fff}
+.erd-lines .erd-chg rect{fill:var(--y);stroke:var(--k)}
+.erd-lines .erd-chg text{fill:var(--k)}
+.erd-lines.erd-hot g:not(.hot){opacity:.15}
+@media print{.erd{display:block;columns:2;column-gap:var(--gap-fig)}.erd>div{display:contents}.erd .tb{margin-bottom:var(--gap-note)}.erd-lg{display:none}}
+
+/* 表の定義: 1 行が 1 列。欄の順は 列・型・空・既定・キー・意味。狭い幅では 1 列が 1 枚の札になる */
+.coldef{width:100%;border-collapse:collapse;margin-top:var(--gap-fig);font-size:15px;print-color-adjust:exact}
+.coldef caption{text-align:left;font-weight:700;font-size:17px;padding-bottom:6px}
+.coldef caption code{margin-left:6px;font:13px ui-monospace,Consolas,monospace;font-weight:400;color:var(--sub)}
+.coldef th,.coldef td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.coldef thead th{font-size:14px;color:var(--sub);border-bottom:2px solid var(--ink);white-space:nowrap}
+.coldef td:nth-child(-n+2){font:14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.coldef td:first-child{font-weight:700}
+.coldef td:nth-child(3){white-space:nowrap}
+.coldef td:empty::after{content:"—";color:var(--sub)}
+.coldef tr:is(.add,.chg,.del)>td:first-child::before{content:"追加";display:inline-block;margin-right:6px;padding:0 6px;border-radius:4px;font:700 13px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;background:var(--c0);color:#fff;text-decoration:none}
+.coldef tr.chg>td:first-child::before{content:"変更";background:var(--y);color:var(--k);box-shadow:inset 0 0 0 1.5px var(--k)}
+.coldef tr.del>td:first-child::before{content:"削除";background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--sub)}
+.coldef tr.add>td{background:var(--ct)}
+.coldef tr.del>td{color:var(--sub);text-decoration:line-through}
+@media screen and (max-width:640px){
+  .coldef,.coldef caption,.coldef tbody{display:block}
+  .coldef thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .coldef tbody{display:flex;flex-direction:column;gap:var(--gap-note)}
+  .coldef tbody tr{display:flex;flex-wrap:wrap;gap:2px 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}
+  .coldef tbody tr.add{background:var(--ct)}
+  .coldef tbody td{display:block;border:0;padding:0}
+  .coldef tbody td:is(:first-child,:last-child){flex-basis:100%}
+  .coldef tbody td:empty{display:none}
+  .coldef tbody td:nth-child(3)::before{content:"空 ";color:var(--sub)}
+  .coldef tbody td:nth-child(4)::before{content:"既定 ";color:var(--sub)}
+  .coldef tbody td:nth-child(5)::before{content:"キー ";color:var(--sub)}
+}
+
 /* データの出どころ: 左から 表 → ビュー → 一覧の部品 → 画面。1 行が 1 つの項目 */
 .trace{margin-top:var(--gap-fig);display:grid;gap:12px}
 .trace .tr{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:34px}
@@ -1635,6 +1714,232 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 <script>
+/* ER 図: data-to の列から行き先の表へ直角の線を引く。線は列の間と表の間の空きだけを通す。引けた列だけ字を隠す。動かさないので data-motion には従わない。 */
+document.addEventListener("DOMContentLoaded", () => {
+  const maps = [...document.querySelectorAll(".erd")];
+  if (!maps.length) return;
+  const wide = matchMedia("screen and (min-width:761px)");
+  const make = (tag, attrs, text) => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+    if (text) el.textContent = text;
+    return el;
+  };
+  const has = (el, name) => el.classList.contains(name);
+  function reset(map) {
+    map.querySelector(":scope > .erd-lines")?.remove();
+    if (map.nextElementSibling?.classList.contains("erd-lg")) map.nextElementSibling.remove();
+    map.classList.remove("erd-on");
+    map.removeAttribute("data-rl-miss");
+    for (const name of ["--erd-g", "--erd-pt", "--erd-pb"]) map.style.removeProperty(name);
+    for (const col of map.querySelectorAll(":scope > div")) col.style.removeProperty("margin-left");
+    for (const row of map.querySelectorAll(".cl")) { row.classList.remove("erd-drawn"); row.style.removeProperty("min-height"); }
+  }
+  /* つながり 1 本 = 子の列 → 親の表の列。名前は表の見出しの <small> と列の <code> */
+  const key = text => (text || "").replace(/\s+/g, "");
+  function links(map, cols) {
+    const tables = new Map();
+    cols.forEach((col, x) => col.querySelectorAll(":scope > .tb").forEach(tb => {
+      const name = key(tb.querySelector(".th small")?.textContent);
+      if (name) tables.set(name, {tb, x});
+    }));
+    const list = [], miss = [];
+    cols.forEach((col, x) => col.querySelectorAll(":scope > .tb > .cl[data-to]").forEach(row => {
+      // 表の名前そのもの（dbo.orders）を先に見て、無ければ最後の . で表と列に分ける
+      const want = key(row.dataset.to), dot = want.lastIndexOf(".");
+      let to = tables.get(want), column = "";
+      if (!to && dot > 0) { to = tables.get(want.slice(0, dot)); column = want.slice(dot + 1); }
+      const target = to && [...to.tb.querySelectorAll(":scope > .cl")]
+        .find(cl => column ? key(cl.querySelector("code")?.textContent) === column : has(cl, "k"));
+      if (!target) return miss.push("#" + row.dataset.to);
+      const tb = row.closest(".tb");
+      const state = ["del", "add", "chg"].find(s => has(row, s) || (s !== "chg" && (has(tb, s) || has(to.tb, s)))) || (has(row, "guess") ? "guess" : "");
+      const from = {row, x, n: has(row, "uq") ? "0か1" : "多"}, end = {row: target, x: to.x, n: has(row, "nul") ? "0か1" : "1"};
+      from.other = end; end.other = from;
+      list.push({state, guess: has(row, "guess"), from, to: end});
+    }));
+    if (miss.length) map.dataset.rlMiss = miss.join("｜");
+    return list;
+  }
+  function draw(map) {
+    reset(map);
+    const cols = [...map.querySelectorAll(":scope > div")];
+    if (!wide.matches || !map.offsetWidth || cols.length < 2) return;
+    const list = links(map, cols);
+    if (!list.length) return;
+    const last = cols.length - 1, lanes = cols.slice(1).map(() => []);
+    // 通路（列の間）を決める。同じ列と自分へは右の通路、右端の列は左の通路。2 列以上離れたら両側の通路と、間の列の表の無い高さを通る
+    for (const line of list) {
+      const a = line.from.x, b = line.to.x, dir = Math.sign(b - a);
+      const g1 = dir > 0 ? a : dir < 0 ? a - 1 : a < last ? a : a - 1;
+      const g2 = Math.abs(b - a) > 1 ? (dir > 0 ? b - 1 : b) : g1;
+      line.g1 = g1; line.g2 = g2;
+      lanes[g1].push({line, key: "lane1"});
+      if (g2 !== g1) lanes[g2].push({line, key: "lane2"});
+      line.from.side = g1 >= a ? 1 : -1;
+      line.to.side = g2 >= b ? 1 : -1;
+    }
+    // 端の字の幅の分だけを通路の両端に空ける
+    const word = {add: "追加", chg: "変更", del: "削除", guess: "推定"};
+    const wide1 = text => [...text].reduce((n, ch) => n + (ch.charCodeAt(0) < 128 ? 8 : 13), 10);
+    for (const line of list) {
+      line.from.text = (word[line.state] ? word[line.state] + " " : "") + line.from.n;
+      line.to.text = line.to.n;
+      for (const end of [line.from, line.to]) end.w = wide1(end.text);
+    }
+    const zones = lanes.map((_, g) => [1, -1].map(side => 8 + Math.max(18, ...list.flatMap(l => [[l.from, l.g1], [l.to, l.g2]])
+      .filter(([end, at]) => at === g && end.side === side).map(([end]) => end.w))));
+    const gaps = lanes.map((l, g) => Math.max(112, zones[g][0] + zones[g][1] + l.length * 14));
+    const total = gaps.reduce((n, g) => n + g, 0);
+    if ((map.clientWidth - total) / cols.length < 150) return;
+    map.classList.add("erd-on");
+    cols.slice(1).forEach((col, i) => col.style.marginLeft = gaps[i] + "px");
+    // 受け口。同じ列の同じ側に何本も来るときは、行を高くして離す
+    const ports = new Map();
+    for (const line of list) {
+      line.from.row.classList.add("erd-drawn");
+      for (const end of [line.from, line.to]) {
+        const key = end.side + ":" + [...map.querySelectorAll(".cl")].indexOf(end.row);
+        if (!ports.has(key)) ports.set(key, []);
+        ports.get(key).push(end);
+      }
+    }
+    for (const ends of ports.values()) if (ends.length > 1)
+      ends[0].row.style.minHeight = Math.max(parseFloat(ends[0].row.style.minHeight) || 0, ends.length * 20 + 6) + "px";
+    let base = map.getBoundingClientRect();
+    const box = el => { const r = el.getBoundingClientRect(); return {l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top}; };
+    // 表の間を横に抜ける高さを先に数え、上下に足りない分の余白を足す
+    for (const ends of ports.values()) {
+      const r = box(ends[0].row), e = box(ends[0].row.closest(".tb"));
+      ends.sort((p, q) => box(p.other.row).t - box(q.other.row).t);
+      ends.forEach((end, i) => {
+        end.px = end.side > 0 ? e.r : e.l;
+        end.y = (r.t + r.b) / 2 + (i - (ends.length - 1) / 2) * 19 + (end.side > 0 ? -3 : 3);
+      });
+    }
+    // 向かい合う右の端と左の端が同じ高さだと 1 本に見えるのでずらす
+    const stubs = lanes.map((_, g) => list.flatMap(l => [l.from, l.to].filter(e => (e === l.from ? l.g1 : l.g2) === g)));
+    for (const ends of stubs) for (let pass = 0; pass < 3; pass++) for (const a of ends) for (const b of ends)
+      if (a.side > 0 && b.side < 0 && Math.abs(a.y - b.y) < 7) b.y = a.y + 7;
+    const far = list.filter(l => l.g1 !== l.g2), used = stubs.flat().map(e => e.y);
+    const height = map.offsetHeight;
+    let top = 0, bottom = height;
+    for (const line of far) {
+      const [lo, hi] = [Math.min(line.from.x, line.to.x), Math.max(line.from.x, line.to.x)];
+      const taken = cols.slice(lo + 1, hi).flatMap(c => [...c.querySelectorAll(":scope > .tb")].map(box));
+      let best = null;
+      for (let y = -60; y <= height + 160; y += 5) {
+        if (taken.some(r => y > r.t - 9 && y < r.b + 9) || used.some(u => Math.abs(u - y) < 9)) continue;
+        const cost = Math.abs(y - line.from.y) + Math.abs(y - line.to.y) + (y < 0 || y > height ? 30 : 0);
+        if (!best || cost < best.cost) best = {y, cost};
+      }
+      line.mid = best.y; used.push(best.y);
+      top = Math.min(top, best.y); bottom = Math.max(bottom, best.y);
+    }
+    const pt = Math.max(8, 14 - top), pb = Math.max(8, bottom - height + 14);
+    map.style.setProperty("--erd-pt", pt + "px");
+    map.style.setProperty("--erd-pb", pb + "px");
+    const shift = pt - 8;
+    for (const line of list) { line.from.y += shift; line.to.y += shift; if (line.mid !== undefined) line.mid += shift; }
+    base = map.getBoundingClientRect();
+    const edge = g => { const a = box(cols[g]).r, b = box(cols[g + 1]).l; return [a, b]; };
+    const points = line => {
+      const p = [[line.from.px, line.from.y], [line.lane1, line.from.y]];
+      if (line.g1 !== line.g2) p.push([line.lane1, line.mid], [line.lane2, line.mid], [line.lane2, line.to.y]);
+      else p.push([line.lane1, line.to.y]);
+      p.push([line.to.px, line.to.y]);
+      return p;
+    };
+    // 通路の中の縦線の順を、交わりと重なりが少なくなるように入れ替えて決める
+    const place = (g) => {
+      const [a, b] = edge(g), [left, right] = zones[g], step = (b - a - left - right) / lanes[g].length;
+      lanes[g].forEach((slot, i) => slot.line[slot.key] = a + left + step * (i + .5));
+    };
+    lanes.forEach((_, g) => place(g));
+    const cost = () => {
+      const segs = list.flatMap((l, n) => { const p = points(l); return p.slice(1).map((q, i) => ({n, a: p[i], b: q})); });
+      let c = 0;
+      for (const h of segs) if (h.a[1] === h.b[1]) for (const o of segs) {
+        if (o.n === h.n) continue;
+        const x1 = Math.min(h.a[0], h.b[0]), x2 = Math.max(h.a[0], h.b[0]);
+        if (o.a[1] === o.b[1]) { if (Math.abs(o.a[1] - h.a[1]) < 6 && Math.min(o.a[0], o.b[0]) < x2 && Math.max(o.a[0], o.b[0]) > x1) c += 50; }
+        else if (o.a[0] > x1 && o.a[0] < x2 && h.a[1] > Math.min(o.a[1], o.b[1]) && h.a[1] < Math.max(o.a[1], o.b[1])) c++;
+      }
+      return c;
+    };
+    for (let pass = 0; pass < 6; pass++) lanes.forEach((slots, g) => {
+      for (let i = 0; i < slots.length; i++) for (let j = i + 1; j < slots.length; j++) {
+        const before = cost();
+        [slots[i], slots[j]] = [slots[j], slots[i]]; place(g);
+        if (cost() >= before) { [slots[i], slots[j]] = [slots[j], slots[i]]; place(g); }
+      }
+    });
+    const svg = make("svg", {class: "erd-lines", "aria-hidden": "true"});
+    const seen = new Set();
+    for (const line of list) {
+      const group = make("g", line.state ? {class: "erd-" + line.state + (line.guess && line.state !== "guess" ? " erd-guess" : "")} : {});
+      const d = "M" + points(line).map(p => p.join(" ")).join("L");
+      group.append(make("path", {class: "erd-halo", d}), make("path", {d}));
+      // 端の字。子の側には、足す・消す・変える・推定も添える
+      for (const end of [line.from, line.to]) {
+        const x = end.px + end.side * (4 + end.w / 2);
+        group.append(make("rect", {x: x - end.w / 2, y: end.y - 9, width: end.w, height: 18, rx: 5}), make("text", {x, y: end.y}, end.text));
+        seen.add(end.n);
+      }
+      if (line.state) seen.add(line.state);
+      if (line.guess) seen.add("guess");
+      group.erd = [line.from.row, line.to.row];
+      svg.append(group);
+    }
+    map.append(svg);
+    const legend = document.createElement("div");
+    legend.className = "erd-lg";
+    legend.append(Object.assign(document.createElement("span"), {textContent: "線の端の字 = 相手 1 件につながる、こちらの件数"}));
+    const words = {"1": "ちょうど 1 件", "0か1": "無いか、1 件", "多": "何件でも（0 件も）",
+      add: "足すつながり（太い線）", chg: "変えるつながり（黄の縁）", del: "消すつながり", guess: "制約は無く、名前から推定（点線）"};
+    const names = {add: "追加", chg: "変更", del: "削除", guess: "推定"};
+    for (const [key, value] of Object.entries(words)) if (seen.has(key)) {
+      const item = document.createElement("span"), mark = document.createElement("b");
+      mark.textContent = names[key] || key;
+      item.append(mark, " " + value);
+      legend.append(item);
+    }
+    map.after(legend);
+  }
+  for (const map of maps) {
+    // 表や列に指を置くと、そこにつながる線だけが残る
+    map.addEventListener("pointerover", e => {
+      const at = e.target.closest(".cl") || e.target.closest(".th")?.parentElement;
+      const svg = map.querySelector(":scope > .erd-lines");
+      if (!svg) return;
+      let found = false;
+      for (const group of svg.children) {
+        const hot = !!at && group.erd.some(row => row === at || at.contains(row));
+        group.classList.toggle("hot", hot);
+        found ||= hot;
+      }
+      svg.classList.toggle("erd-hot", found);
+    });
+    map.addEventListener("pointerleave", () => map.querySelector(":scope > .erd-lines")?.classList.remove("erd-hot"));
+  }
+  const all = () => maps.forEach(draw);
+  all();
+  window.addEventListener("load", all);
+  window.addEventListener("resize", all);
+  wide.addEventListener("change", all);
+  document.fonts?.ready.then(all);
+  if ("ResizeObserver" in window) {
+    const widths = new WeakMap();
+    const observer = new ResizeObserver(entries => entries.forEach(entry => {
+      const w = Math.round(entry.contentRect.width);
+      if (widths.get(entry.target) !== w) { widths.set(entry.target, w); draw(entry.target); }
+    }));
+    maps.forEach(map => observer.observe(map));
+  }
+});
+</script>
+
+<script>
 /* 左右でそろう対比: 1 つの並びを読んで、今 と これから を同じ行に組む。書く側は段と印だけ。元の並びは読み上げに残す。 */
 document.addEventListener("DOMContentLoaded", () => {
   const make = (cls, ...kids) => {
@@ -1676,7 +1981,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (gone(li))
           {
-          const sign = now ? "−" : "＋", text = now ? "なくなる" : "ここに足される";
+          // 済んだ後の対比（今まで → 今）は、済んだ言い方にする
+          const past = box.dataset.was === "今まで";
+          const sign = now ? "−" : "＋", text = now ? (past ? "なくした" : "なくなる") : (past ? "無かった" : "ここに足される");
           row.append(make("mr-gap", word("i", "", pass ? "" : sign), word("span", "", pass ? sign + " " + text : text)));
         }
         else {

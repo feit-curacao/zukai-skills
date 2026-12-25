@@ -1,0 +1,62 @@
+<!-- 主役 -->
+<div class="mirror" data-was="今まで" data-now="今" role="group" aria-label="〈使う人から見て何が変わり、何が同じかを 1 文で〉">
+  <ul>
+    <li><small>〈変わる所 1〉</small><b><del>〈今の形〉</del><ins>〈出した後の形〉</ins></b></li>
+    <!-- 足す物が無ければ、次の行を消す -->
+    <li class="add"><small>〈足す物〉</small><b>〈名前〉</b></li>
+    <li><small>〈変わらない所〉</small><b>〈そのままの形〉</b></li>
+  </ul>
+</div>
+<!-- /主役 -->
+
+<nav class="nav" aria-label="ページ内の移動">
+  <a href="#check">確かめと戻し方</a><a href="#proof">根拠</a><a href="#next">次</a>
+</nav>
+
+<section class="band" id="check">
+  <div class="in">
+    <h2>〈出した後の確かめの結果を一文で〉</h2>
+    <!-- 合わなかった行は class="ok" と ✓ を、class="ng" と ✕ に替える -->
+    <ol class="run">
+      <li><span class="no">1</span><div><b>〈出す前に確かめた事〉</b><span class="note">〈実際の結果〉</span></div><span class="ex">実際<b>〈値〉</b></span><span class="ok">✓</span></li>
+      <li><span class="no">2</span><div><b>〈出した後に確かめた事〉</b><span class="note">〈実際の結果〉</span></div><span class="ex">実際<b>〈値〉</b></span><span class="ok">✓</span></li>
+    </ol>
+    <div class="undo"><span class="hz">!</span><b>まずい時の戻し方</b>〈今も使える戻し方。戻せる期限が在れば書く〉</div>
+    <!-- 計画どおりなら消す -->
+    <div class="checks">
+      <div class="chk"><span class="hz">!</span>計画と違う: 〈出す順・対象を変えた所と理由〉</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="proof">
+  <div class="in">
+    <h2>〈何〉を確かめて、〈結果を一言〉</h2>
+    <!-- 合わなかった行は class="ok" と ✓ を、class="ng" と ✕ に替える -->
+    <div class="checks">
+      <div class="chk"><span class="ok">✓</span><span>〈確かめた事〉 <code class="p">〈実際の出力・値・件数〉</code></span></div>
+      <div class="chk"><span class="ok">✓</span><span>〈確かめた事〉 <code class="p">〈実際の出力・値・件数〉</code></span></div>
+      <!-- 失敗や飛ばした物が無ければ、次の行を消す -->
+      <div class="chk"><span class="ng">✕</span>失敗・飛ばした: 〈何を、なぜ〉</div>
+    </div>
+    <div class="two kinds">
+      <div class="panel"><b class="kh"><i aria-hidden="true">…</i>確かめていない事</b><span>〈まだ確かめていない事と理由。無ければ「なし」〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">→</i>触った所</b><span>〈変えた物・読んだ物。触らないと決めた所はそのままか〉</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="next">
+  <div class="in">
+    <h2>〈残りと次にする事を一文で〉</h2>
+    <!-- 人にしてもらう事が無ければ、この呼びかけを消す -->
+    <div class="call q"><p class="kind"><i aria-hidden="true">?</i><b>QUESTION</b><span>あなたの番</span></p>
+      <div class="say"><b>〈あなたにしてほしい事を 1 文で〉</b><span class="note">〈すると何が進むか〉</span></div></div>
+    <div class="call nx"><p class="kind"><i aria-hidden="true">→</i><b>NEXT</b><span>次にやる事</span></p>
+      <div class="say"><b>〈残りの作業と、次にする事。無ければ「残りはなし」〉</b><span class="note">〈いつ・何のあと〉</span></div></div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="in foot"><p>〈何を見て書いたか、対象の版、日時〉</p></div>
+</footer>

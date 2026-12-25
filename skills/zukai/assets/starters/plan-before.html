@@ -1,0 +1,43 @@
+<!-- 人の出番が無い段は turn の span を消し、在る段には足す -->
+<!-- 主役 -->
+<ol class="phase">
+  <li><span class="no">1</span><b>〈段 1 の名前〉</b><span class="note">次へ進む条件: 〈何が出来たら〉</span></li>
+  <li><span class="no">2</span><b>〈段 2 の名前〉</b><span class="note">次へ進む条件: 〈何が出来たら〉。〈あなたに見てもらう事〉</span><span class="turn">あなたの番</span></li>
+  <!-- 段が 2 つなら下の 1 行を消す。増やす時は行を写す -->
+  <li><span class="no">3</span><b>〈段 3 の名前〉</b><span class="note">出来上がり: 〈何が出来たら〉</span></li>
+</ol>
+<!-- /主役 -->
+
+<section class="band" id="keep">
+  <div class="in">
+    <h2>〈何はそのままで、どこで止まって聞くかを一文で〉</h2>
+    <div class="two kinds">
+      <div class="panel"><b class="kh"><i aria-hidden="true">＝</i>そのままの物</b><span>〈どの段でも変えない物〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">◎</i>出来上がりの確かめ方</b><span>〈最後に何を見れば出来たと言えるか〉</span></div>
+    </div>
+    <div class="four kinds">
+      <div class="panel"><b class="kh"><i aria-hidden="true">✎</i>触る所</b><span>〈段を通して触る所〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">＝</i>触らない所</b><span>〈触らない所〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">→</i>許可する操作</b><span>〈確認なしで進めてよい操作〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">!</i>止まる所</b><span>〈どの段の後・どの操作の前で止まるか〉</span></div>
+    </div>
+    <!-- 気になる事が無ければ消す -->
+    <div class="checks">
+      <div class="chk"><span class="hz">!</span>気になる事: 〈約束ではない心配〉</div>
+    </div>
+    <div class="call q"><p class="kind"><i aria-hidden="true">?</i><b>QUESTION</b><span>質問</span></p>
+      <div class="say"><b>よければ「はい」。違えば、どこが違うかを返してください</b><span class="note">〈「はい」で始める事。決めてもらう事が在る時は、この呼びかけを消して下の区切りを使う〉</span></div></div>
+  </div>
+</section>
+
+<!-- 決める事が無ければこの区切りを丸ごと消す。在れば、上の「はい」の呼びかけを消す -->
+<section class="band" id="decide">
+  <div class="in">
+    <h2>先に、これを決めてください</h2>
+    <div class="cmp">
+      <div class="ch"><span>決めること</span><span>A（見立て）</span><span>B</span></div>
+      <div class="cr tb-key"><span class="k">Q1 〈決める事〉</span><span>〈A の中身と、そうなる事〉</span><span>〈B の中身と、そうなる事〉</span></div>
+    </div>
+    <p class="note">番号と A / B で返してください</p>
+  </div>
+</section>

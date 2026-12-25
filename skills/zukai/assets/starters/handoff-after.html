@@ -1,0 +1,59 @@
+<!-- 段の状態: 済み=dn、今=now、返事待ち=wait、これからは class なし。字と一緒に直す。済んだ段と人の出番が無い段は turn の span を消し、待つ段には足す -->
+<!-- 主役 -->
+<ol class="stage">
+  <li class="dn"><b>〈段 1〉</b>〈済んだ事〉</li>
+  <li class="wait"><b>〈段 2〉</b><span class="turn">〈誰〉の番</span>〈何を待っているか〉</li>
+  <li><b>〈段 3〉</b>〈残り〉</li>
+</ol>
+<!-- /主役 -->
+
+<nav class="nav" aria-label="ページ内の移動">
+  <a href="#next">次</a><a href="#state">今の状態</a><a href="#proof">根拠</a>
+</nav>
+
+<section class="band" id="next">
+  <div class="in">
+    <h2>〈誰が何をすると先へ進むかを一文で〉</h2>
+    <!-- 人にしてもらう事が無ければ、この呼びかけを消す -->
+    <div class="call q"><p class="kind"><i aria-hidden="true">?</i><b>QUESTION</b><span>あなたの番</span></p>
+      <div class="say"><b>〈あなたにしてほしい事を 1 文で〉</b><span class="note">〈すると何が進むか〉</span></div></div>
+    <div class="call nx"><p class="kind"><i aria-hidden="true">→</i><b>NEXT</b><span>次にやる事</span></p>
+      <div class="say"><b>〈残りの作業と、次にする事。無ければ「残りはなし」〉</b><span class="note">〈いつ・何のあと〉</span></div></div>
+  </div>
+</section>
+
+<section class="band" id="state">
+  <div class="in">
+    <h2>〈再開する人が最初に知る事を一文で〉</h2>
+    <div class="three kinds">
+      <div class="panel"><b class="kh"><i aria-hidden="true">◎</i>済んだ事</b><span>〈出来た物と、置き場所〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">…</i>残り</b><span>〈まだの事。順番も〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">≠</i>計画と違う</b><span>〈変えた所と理由。無ければ「なし」〉</span></div>
+    </div>
+    <!-- 動いたままの物・片付けの残りが無ければ消す -->
+    <div class="checks">
+      <div class="chk"><span class="hz">!</span>残っている物: 〈動いたままの処理・一時の場所・未保存の変更と、止め方〉</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="proof">
+  <div class="in">
+    <h2>〈何〉を確かめて、〈結果を一言〉</h2>
+    <!-- 合わなかった行は class="ok" と ✓ を、class="ng" と ✕ に替える -->
+    <div class="checks">
+      <div class="chk"><span class="ok">✓</span><span>〈確かめた事〉 <code class="p">〈実際の出力・値・件数〉</code></span></div>
+      <div class="chk"><span class="ok">✓</span><span>〈確かめた事〉 <code class="p">〈実際の出力・値・件数〉</code></span></div>
+      <!-- 失敗や飛ばした物が無ければ、次の行を消す -->
+      <div class="chk"><span class="ng">✕</span>失敗・飛ばした: 〈何を、なぜ〉</div>
+    </div>
+    <div class="two kinds">
+      <div class="panel"><b class="kh"><i aria-hidden="true">…</i>確かめていない事</b><span>〈まだ確かめていない事と理由。無ければ「なし」〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">→</i>触った所</b><span>〈変えた物・読んだ物。触らないと決めた所はそのままか〉</span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="in foot"><p>〈何を見て書いたか、対象の版、日時〉</p></div>
+</footer>

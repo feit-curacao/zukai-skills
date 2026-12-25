@@ -770,6 +770,85 @@ svg text{font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif;fill:var(--ink)}
 .jn i{align-self:stretch;border-top:3px solid var(--ink)}
 @media(max-width:760px){.er{flex-direction:column;align-items:stretch}.tb{max-width:none}.jn{flex:none;flex-direction:row;justify-content:center;gap:10px;padding:2px 0}.jn i{order:-1;align-self:auto;border-top:0;border-left:3px solid var(--ink);height:38px}}
 
+/* ER 図: 列ごとの div に表のカード（.tb）を置く。つながりは列の data-to（行き先の表名）だけ。線と記号と凡例は下の script が作る。線が無いとき（script なし・狭い幅・印刷）は列の下の字で読む */
+.erd{position:relative;display:flex;flex-direction:column;gap:var(--gap-group);margin-top:var(--gap-fig);print-color-adjust:exact}
+.erd>div{display:flex;flex-direction:column;gap:var(--gap-group);min-width:0}
+.erd .tb{flex:none;max-width:none;break-inside:avoid}
+.erd .th,.erd .th small,.erd .cl,.erd .cl>code{min-width:0;overflow-wrap:anywhere}
+.erd .cl.k>code::before{content:"主キー "}
+.erd .cl[data-to]>code::before{content:"外部 "}
+.erd .cl[data-to].k>code::before{content:"主キー・外部 "}
+.erd .cl[data-to].guess>code::before{content:"推定 "}
+.erd .cl[data-to]::after{content:"→ " attr(data-to) "（多 対 1）";flex-basis:100%;font:13px/1.5 ui-monospace,Consolas,monospace;font-weight:400;color:var(--sub);overflow-wrap:anywhere}
+.erd .cl[data-to].nul::after{content:"→ " attr(data-to) "（多 対 0か1）"}
+.erd .cl[data-to].uq::after{content:"→ " attr(data-to) "（0か1 対 1）"}
+.erd .cl[data-to].uq.nul::after{content:"→ " attr(data-to) "（0か1 対 0か1）"}
+.erd .cl:is(.add,.chg,.del)::before,.erd .tb:is(.add,.chg,.del)>.th::before{content:"追加";flex:none;padding:0 6px;border-radius:4px;font-size:13px;font-weight:700;line-height:1.5;background:var(--c0);color:#fff}
+.erd .cl.chg::before,.erd .tb.chg>.th::before{content:"変更";background:var(--y);color:var(--k);box-shadow:inset 0 0 0 1.5px var(--k)}
+.erd .cl.del::before,.erd .tb.del>.th::before{content:"削除";background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--sub)}
+.erd .tb.add{border-width:4px}
+.erd .tb.add>.th::before{background:var(--bg);color:var(--ink)}
+.erd .tb.del{border-style:dashed;border-color:var(--sub)}
+.erd .tb.del>.th{background:var(--card);color:var(--ink)}
+.erd .tb.del>.cl{color:var(--sub);text-decoration:line-through}
+.erd .tb.mm>.th::after{content:"多対多をつなぐ表";flex-basis:100%;font-size:13px;font-weight:400}
+.erd-lg{display:flex;flex-wrap:wrap;gap:4px var(--gap-fig);margin-top:var(--gap-note);font-size:14px;color:var(--sub)}
+.erd-lg b{color:var(--ink)}
+.erd-lines{display:none}
+@media screen and (min-width:761px){
+  .erd{flex-direction:row;align-items:flex-start}
+  .erd>div{flex:1 1 0}
+  .erd-on{gap:0;padding-block:var(--erd-pt,8px) var(--erd-pb,8px)}
+  .erd-on>div+div{margin-left:var(--erd-g)}
+  .erd-on>.erd-lines{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .erd-on .cl.erd-drawn::after{display:none}
+}
+.erd-lines g{color:var(--ink)}
+.erd-lines g.erd-add{color:var(--c)}
+.erd-lines g.erd-del,.erd-lines g.erd-guess{color:var(--sub)}
+.erd-lines path{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.erd-lines path.erd-halo{stroke:var(--bg);stroke-width:8}
+.erd-lines .erd-add path:not(.erd-halo){stroke-width:3.5}
+.erd-lines .erd-chg path.erd-halo{stroke:var(--y)}
+.erd-lines .erd-guess path:not(.erd-halo){stroke-dasharray:7 5}
+.erd-lines rect{fill:var(--bg);stroke:currentColor;stroke-width:1.5}
+.erd-lines text{fill:var(--ink);font:700 13px/1 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;text-anchor:middle;dominant-baseline:central}
+.erd-lines .erd-add rect{fill:var(--c0)}
+.erd-lines .erd-add text{fill:#fff}
+.erd-lines .erd-chg rect{fill:var(--y);stroke:var(--k)}
+.erd-lines .erd-chg text{fill:var(--k)}
+.erd-lines.erd-hot g:not(.hot){opacity:.15}
+@media print{.erd{display:block;columns:2;column-gap:var(--gap-fig)}.erd>div{display:contents}.erd .tb{margin-bottom:var(--gap-note)}.erd-lg{display:none}}
+
+/* 表の定義: 1 行が 1 列。欄の順は 列・型・空・既定・キー・意味。狭い幅では 1 列が 1 枚の札になる */
+.coldef{width:100%;border-collapse:collapse;margin-top:var(--gap-fig);font-size:15px;print-color-adjust:exact}
+.coldef caption{text-align:left;font-weight:700;font-size:17px;padding-bottom:6px}
+.coldef caption code{margin-left:6px;font:13px ui-monospace,Consolas,monospace;font-weight:400;color:var(--sub)}
+.coldef th,.coldef td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.coldef thead th{font-size:14px;color:var(--sub);border-bottom:2px solid var(--ink);white-space:nowrap}
+.coldef td:nth-child(-n+2){font:14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.coldef td:first-child{font-weight:700}
+.coldef td:nth-child(3){white-space:nowrap}
+.coldef td:empty::after{content:"—";color:var(--sub)}
+.coldef tr:is(.add,.chg,.del)>td:first-child::before{content:"追加";display:inline-block;margin-right:6px;padding:0 6px;border-radius:4px;font:700 13px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;background:var(--c0);color:#fff;text-decoration:none}
+.coldef tr.chg>td:first-child::before{content:"変更";background:var(--y);color:var(--k);box-shadow:inset 0 0 0 1.5px var(--k)}
+.coldef tr.del>td:first-child::before{content:"削除";background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--sub)}
+.coldef tr.add>td{background:var(--ct)}
+.coldef tr.del>td{color:var(--sub);text-decoration:line-through}
+@media screen and (max-width:640px){
+  .coldef,.coldef caption,.coldef tbody{display:block}
+  .coldef thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .coldef tbody{display:flex;flex-direction:column;gap:var(--gap-note)}
+  .coldef tbody tr{display:flex;flex-wrap:wrap;gap:2px 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}
+  .coldef tbody tr.add{background:var(--ct)}
+  .coldef tbody td{display:block;border:0;padding:0}
+  .coldef tbody td:is(:first-child,:last-child){flex-basis:100%}
+  .coldef tbody td:empty{display:none}
+  .coldef tbody td:nth-child(3)::before{content:"空 ";color:var(--sub)}
+  .coldef tbody td:nth-child(4)::before{content:"既定 ";color:var(--sub)}
+  .coldef tbody td:nth-child(5)::before{content:"キー ";color:var(--sub)}
+}
+
 /* データの出どころ: 左から 表 → ビュー → 一覧の部品 → 画面。1 行が 1 つの項目 */
 .trace{margin-top:var(--gap-fig);display:grid;gap:12px}
 .trace .tr{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:34px}
@@ -1651,6 +1730,232 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 <script>
+/* ER 図: data-to の列から行き先の表へ直角の線を引く。線は列の間と表の間の空きだけを通す。引けた列だけ字を隠す。動かさないので data-motion には従わない。 */
+document.addEventListener("DOMContentLoaded", () => {
+  const maps = [...document.querySelectorAll(".erd")];
+  if (!maps.length) return;
+  const wide = matchMedia("screen and (min-width:761px)");
+  const make = (tag, attrs, text) => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+    if (text) el.textContent = text;
+    return el;
+  };
+  const has = (el, name) => el.classList.contains(name);
+  function reset(map) {
+    map.querySelector(":scope > .erd-lines")?.remove();
+    if (map.nextElementSibling?.classList.contains("erd-lg")) map.nextElementSibling.remove();
+    map.classList.remove("erd-on");
+    map.removeAttribute("data-rl-miss");
+    for (const name of ["--erd-g", "--erd-pt", "--erd-pb"]) map.style.removeProperty(name);
+    for (const col of map.querySelectorAll(":scope > div")) col.style.removeProperty("margin-left");
+    for (const row of map.querySelectorAll(".cl")) { row.classList.remove("erd-drawn"); row.style.removeProperty("min-height"); }
+  }
+  /* つながり 1 本 = 子の列 → 親の表の列。名前は表の見出しの <small> と列の <code> */
+  const key = text => (text || "").replace(/\s+/g, "");
+  function links(map, cols) {
+    const tables = new Map();
+    cols.forEach((col, x) => col.querySelectorAll(":scope > .tb").forEach(tb => {
+      const name = key(tb.querySelector(".th small")?.textContent);
+      if (name) tables.set(name, {tb, x});
+    }));
+    const list = [], miss = [];
+    cols.forEach((col, x) => col.querySelectorAll(":scope > .tb > .cl[data-to]").forEach(row => {
+      // 表の名前そのもの（dbo.orders）を先に見て、無ければ最後の . で表と列に分ける
+      const want = key(row.dataset.to), dot = want.lastIndexOf(".");
+      let to = tables.get(want), column = "";
+      if (!to && dot > 0) { to = tables.get(want.slice(0, dot)); column = want.slice(dot + 1); }
+      const target = to && [...to.tb.querySelectorAll(":scope > .cl")]
+        .find(cl => column ? key(cl.querySelector("code")?.textContent) === column : has(cl, "k"));
+      if (!target) return miss.push("#" + row.dataset.to);
+      const tb = row.closest(".tb");
+      const state = ["del", "add", "chg"].find(s => has(row, s) || (s !== "chg" && (has(tb, s) || has(to.tb, s)))) || (has(row, "guess") ? "guess" : "");
+      const from = {row, x, n: has(row, "uq") ? "0か1" : "多"}, end = {row: target, x: to.x, n: has(row, "nul") ? "0か1" : "1"};
+      from.other = end; end.other = from;
+      list.push({state, guess: has(row, "guess"), from, to: end});
+    }));
+    if (miss.length) map.dataset.rlMiss = miss.join("｜");
+    return list;
+  }
+  function draw(map) {
+    reset(map);
+    const cols = [...map.querySelectorAll(":scope > div")];
+    if (!wide.matches || !map.offsetWidth || cols.length < 2) return;
+    const list = links(map, cols);
+    if (!list.length) return;
+    const last = cols.length - 1, lanes = cols.slice(1).map(() => []);
+    // 通路（列の間）を決める。同じ列と自分へは右の通路、右端の列は左の通路。2 列以上離れたら両側の通路と、間の列の表の無い高さを通る
+    for (const line of list) {
+      const a = line.from.x, b = line.to.x, dir = Math.sign(b - a);
+      const g1 = dir > 0 ? a : dir < 0 ? a - 1 : a < last ? a : a - 1;
+      const g2 = Math.abs(b - a) > 1 ? (dir > 0 ? b - 1 : b) : g1;
+      line.g1 = g1; line.g2 = g2;
+      lanes[g1].push({line, key: "lane1"});
+      if (g2 !== g1) lanes[g2].push({line, key: "lane2"});
+      line.from.side = g1 >= a ? 1 : -1;
+      line.to.side = g2 >= b ? 1 : -1;
+    }
+    // 端の字の幅の分だけを通路の両端に空ける
+    const word = {add: "追加", chg: "変更", del: "削除", guess: "推定"};
+    const wide1 = text => [...text].reduce((n, ch) => n + (ch.charCodeAt(0) < 128 ? 8 : 13), 10);
+    for (const line of list) {
+      line.from.text = (word[line.state] ? word[line.state] + " " : "") + line.from.n;
+      line.to.text = line.to.n;
+      for (const end of [line.from, line.to]) end.w = wide1(end.text);
+    }
+    const zones = lanes.map((_, g) => [1, -1].map(side => 8 + Math.max(18, ...list.flatMap(l => [[l.from, l.g1], [l.to, l.g2]])
+      .filter(([end, at]) => at === g && end.side === side).map(([end]) => end.w))));
+    const gaps = lanes.map((l, g) => Math.max(112, zones[g][0] + zones[g][1] + l.length * 14));
+    const total = gaps.reduce((n, g) => n + g, 0);
+    if ((map.clientWidth - total) / cols.length < 150) return;
+    map.classList.add("erd-on");
+    cols.slice(1).forEach((col, i) => col.style.marginLeft = gaps[i] + "px");
+    // 受け口。同じ列の同じ側に何本も来るときは、行を高くして離す
+    const ports = new Map();
+    for (const line of list) {
+      line.from.row.classList.add("erd-drawn");
+      for (const end of [line.from, line.to]) {
+        const key = end.side + ":" + [...map.querySelectorAll(".cl")].indexOf(end.row);
+        if (!ports.has(key)) ports.set(key, []);
+        ports.get(key).push(end);
+      }
+    }
+    for (const ends of ports.values()) if (ends.length > 1)
+      ends[0].row.style.minHeight = Math.max(parseFloat(ends[0].row.style.minHeight) || 0, ends.length * 20 + 6) + "px";
+    let base = map.getBoundingClientRect();
+    const box = el => { const r = el.getBoundingClientRect(); return {l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top}; };
+    // 表の間を横に抜ける高さを先に数え、上下に足りない分の余白を足す
+    for (const ends of ports.values()) {
+      const r = box(ends[0].row), e = box(ends[0].row.closest(".tb"));
+      ends.sort((p, q) => box(p.other.row).t - box(q.other.row).t);
+      ends.forEach((end, i) => {
+        end.px = end.side > 0 ? e.r : e.l;
+        end.y = (r.t + r.b) / 2 + (i - (ends.length - 1) / 2) * 19 + (end.side > 0 ? -3 : 3);
+      });
+    }
+    // 向かい合う右の端と左の端が同じ高さだと 1 本に見えるのでずらす
+    const stubs = lanes.map((_, g) => list.flatMap(l => [l.from, l.to].filter(e => (e === l.from ? l.g1 : l.g2) === g)));
+    for (const ends of stubs) for (let pass = 0; pass < 3; pass++) for (const a of ends) for (const b of ends)
+      if (a.side > 0 && b.side < 0 && Math.abs(a.y - b.y) < 7) b.y = a.y + 7;
+    const far = list.filter(l => l.g1 !== l.g2), used = stubs.flat().map(e => e.y);
+    const height = map.offsetHeight;
+    let top = 0, bottom = height;
+    for (const line of far) {
+      const [lo, hi] = [Math.min(line.from.x, line.to.x), Math.max(line.from.x, line.to.x)];
+      const taken = cols.slice(lo + 1, hi).flatMap(c => [...c.querySelectorAll(":scope > .tb")].map(box));
+      let best = null;
+      for (let y = -60; y <= height + 160; y += 5) {
+        if (taken.some(r => y > r.t - 9 && y < r.b + 9) || used.some(u => Math.abs(u - y) < 9)) continue;
+        const cost = Math.abs(y - line.from.y) + Math.abs(y - line.to.y) + (y < 0 || y > height ? 30 : 0);
+        if (!best || cost < best.cost) best = {y, cost};
+      }
+      line.mid = best.y; used.push(best.y);
+      top = Math.min(top, best.y); bottom = Math.max(bottom, best.y);
+    }
+    const pt = Math.max(8, 14 - top), pb = Math.max(8, bottom - height + 14);
+    map.style.setProperty("--erd-pt", pt + "px");
+    map.style.setProperty("--erd-pb", pb + "px");
+    const shift = pt - 8;
+    for (const line of list) { line.from.y += shift; line.to.y += shift; if (line.mid !== undefined) line.mid += shift; }
+    base = map.getBoundingClientRect();
+    const edge = g => { const a = box(cols[g]).r, b = box(cols[g + 1]).l; return [a, b]; };
+    const points = line => {
+      const p = [[line.from.px, line.from.y], [line.lane1, line.from.y]];
+      if (line.g1 !== line.g2) p.push([line.lane1, line.mid], [line.lane2, line.mid], [line.lane2, line.to.y]);
+      else p.push([line.lane1, line.to.y]);
+      p.push([line.to.px, line.to.y]);
+      return p;
+    };
+    // 通路の中の縦線の順を、交わりと重なりが少なくなるように入れ替えて決める
+    const place = (g) => {
+      const [a, b] = edge(g), [left, right] = zones[g], step = (b - a - left - right) / lanes[g].length;
+      lanes[g].forEach((slot, i) => slot.line[slot.key] = a + left + step * (i + .5));
+    };
+    lanes.forEach((_, g) => place(g));
+    const cost = () => {
+      const segs = list.flatMap((l, n) => { const p = points(l); return p.slice(1).map((q, i) => ({n, a: p[i], b: q})); });
+      let c = 0;
+      for (const h of segs) if (h.a[1] === h.b[1]) for (const o of segs) {
+        if (o.n === h.n) continue;
+        const x1 = Math.min(h.a[0], h.b[0]), x2 = Math.max(h.a[0], h.b[0]);
+        if (o.a[1] === o.b[1]) { if (Math.abs(o.a[1] - h.a[1]) < 6 && Math.min(o.a[0], o.b[0]) < x2 && Math.max(o.a[0], o.b[0]) > x1) c += 50; }
+        else if (o.a[0] > x1 && o.a[0] < x2 && h.a[1] > Math.min(o.a[1], o.b[1]) && h.a[1] < Math.max(o.a[1], o.b[1])) c++;
+      }
+      return c;
+    };
+    for (let pass = 0; pass < 6; pass++) lanes.forEach((slots, g) => {
+      for (let i = 0; i < slots.length; i++) for (let j = i + 1; j < slots.length; j++) {
+        const before = cost();
+        [slots[i], slots[j]] = [slots[j], slots[i]]; place(g);
+        if (cost() >= before) { [slots[i], slots[j]] = [slots[j], slots[i]]; place(g); }
+      }
+    });
+    const svg = make("svg", {class: "erd-lines", "aria-hidden": "true"});
+    const seen = new Set();
+    for (const line of list) {
+      const group = make("g", line.state ? {class: "erd-" + line.state + (line.guess && line.state !== "guess" ? " erd-guess" : "")} : {});
+      const d = "M" + points(line).map(p => p.join(" ")).join("L");
+      group.append(make("path", {class: "erd-halo", d}), make("path", {d}));
+      // 端の字。子の側には、足す・消す・変える・推定も添える
+      for (const end of [line.from, line.to]) {
+        const x = end.px + end.side * (4 + end.w / 2);
+        group.append(make("rect", {x: x - end.w / 2, y: end.y - 9, width: end.w, height: 18, rx: 5}), make("text", {x, y: end.y}, end.text));
+        seen.add(end.n);
+      }
+      if (line.state) seen.add(line.state);
+      if (line.guess) seen.add("guess");
+      group.erd = [line.from.row, line.to.row];
+      svg.append(group);
+    }
+    map.append(svg);
+    const legend = document.createElement("div");
+    legend.className = "erd-lg";
+    legend.append(Object.assign(document.createElement("span"), {textContent: "線の端の字 = 相手 1 件につながる、こちらの件数"}));
+    const words = {"1": "ちょうど 1 件", "0か1": "無いか、1 件", "多": "何件でも（0 件も）",
+      add: "足すつながり（太い線）", chg: "変えるつながり（黄の縁）", del: "消すつながり", guess: "制約は無く、名前から推定（点線）"};
+    const names = {add: "追加", chg: "変更", del: "削除", guess: "推定"};
+    for (const [key, value] of Object.entries(words)) if (seen.has(key)) {
+      const item = document.createElement("span"), mark = document.createElement("b");
+      mark.textContent = names[key] || key;
+      item.append(mark, " " + value);
+      legend.append(item);
+    }
+    map.after(legend);
+  }
+  for (const map of maps) {
+    // 表や列に指を置くと、そこにつながる線だけが残る
+    map.addEventListener("pointerover", e => {
+      const at = e.target.closest(".cl") || e.target.closest(".th")?.parentElement;
+      const svg = map.querySelector(":scope > .erd-lines");
+      if (!svg) return;
+      let found = false;
+      for (const group of svg.children) {
+        const hot = !!at && group.erd.some(row => row === at || at.contains(row));
+        group.classList.toggle("hot", hot);
+        found ||= hot;
+      }
+      svg.classList.toggle("erd-hot", found);
+    });
+    map.addEventListener("pointerleave", () => map.querySelector(":scope > .erd-lines")?.classList.remove("erd-hot"));
+  }
+  const all = () => maps.forEach(draw);
+  all();
+  window.addEventListener("load", all);
+  window.addEventListener("resize", all);
+  wide.addEventListener("change", all);
+  document.fonts?.ready.then(all);
+  if ("ResizeObserver" in window) {
+    const widths = new WeakMap();
+    const observer = new ResizeObserver(entries => entries.forEach(entry => {
+      const w = Math.round(entry.contentRect.width);
+      if (widths.get(entry.target) !== w) { widths.set(entry.target, w); draw(entry.target); }
+    }));
+    maps.forEach(map => observer.observe(map));
+  }
+});
+</script>
+
+<script>
 /* 左右でそろう対比: 1 つの並びを読んで、今 と これから を同じ行に組む。書く側は段と印だけ。元の並びは読み上げに残す。 */
 document.addEventListener("DOMContentLoaded", () => {
   const make = (cls, ...kids) => {
@@ -1692,7 +1997,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (gone(li))
           {
-          const sign = now ? "−" : "＋", text = now ? "なくなる" : "ここに足される";
+          // 済んだ後の対比（今まで → 今）は、済んだ言い方にする
+          const past = box.dataset.was === "今まで";
+          const sign = now ? "−" : "＋", text = now ? (past ? "なくした" : "なくなる") : (past ? "無かった" : "ここに足される");
           row.append(make("mr-gap", word("i", "", pass ? "" : sign), word("span", "", pass ? sign + " " + text : text)));
         }
         else {
@@ -2658,7 +2965,7 @@ document.addEventListener("DOMContentLoaded", () => {
 </svg>
 
 <header class="band"><div class="in"><div class="top"><div>
-<h1>図解の部品見本</h1><p class="lead">72 種類の図と部品。使いたいものを選べます</p>
+<h1>図解の部品見本</h1><p class="lead">74 種類の図と部品。使いたいものを選べます</p>
 <p class="meta">図中の名称・数値は架空の例です。</p></div>
 <div class="bar" aria-label="色の見方"><div class="sw-c">自分の側<b>シアン</b></div><div class="sw-m">相手<b>マゼンタ</b></div><div class="sw-y">変更点<b>イエロー</b></div><div class="sw-k">気をつける<b>黒×黄</b></div></div></div>
 <div class="find-parts" hidden><input id="find-part" type="search" aria-label="図と絵を検索" placeholder="図と絵を検索　例：通知、目標、API"><span class="note" role="status" id="found"></span></div>
@@ -2666,8 +2973,8 @@ document.addEventListener("DOMContentLoaded", () => {
 <label>配色 <select id="z-palette"><option value="">元の配色</option><option value="print" data-colors="シアン|マゼンタ|イエロー|黒×黄">印刷の4色</option><option value="indigo" data-colors="藍|朱|イエロー|黒×黄">藍と朱</option><option value="forest" data-colors="緑|紫|イエロー|黒×黄">森と葡萄</option><option value="celadon" data-colors="青磁|琥珀|イエロー|黒×黄">青磁と琥珀</option><option value="iris" data-colors="藤|青緑|イエロー|黒×黄">藤と青緑</option><option value="ink" data-colors="墨|紅|イエロー|黒×黄">墨と紅</option></select></label>
 <label>背景 <select id="z-theme"><option value="">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label>
 </div></div></header>
-<nav class="nav" aria-label="部品へ移動"><a href="#p57">変更点を一つに絞った流れ</a><a href="#p1">記号</a><a href="#p2">最初の大きな図</a><a href="#p3">手順の流れ</a><a href="#p4">今と直したあと・案の比べ</a><a href="#p5">左右でそろう対比</a><a href="#p6">前後の小さい絵</a><a href="#p7">やりとりの順番（シーケンス図）</a><a href="#p8">画面の部品</a><a href="#p9">場面ごとのカード</a><a href="#p10">フラグ・桁の帯</a><a href="#p11">ファイルの中身</a><a href="#p12">使う列と使わない列</a><a href="#p13">仕分け</a><a href="#p14">数の比べ</a><a href="#p15">気をつける所</a><a href="#p16">直すファイルと、ほかの作業</a><a href="#p17">確かめたこと・質問と答え</a><a href="#p18">新しく足した中身</a><a href="#p19">次にやること</a><a href="#p20">今どこの手順</a><a href="#p21">種類が見える呼びかけ</a><a href="#p22">「?」の小さい説明</a><a href="#p23">山場の区切り</a><a href="#p24">中身を見る</a><a href="#p25">共通の小さな部品</a><a href="#p26">対照表（1 行ずつ比べる）</a><a href="#p27">時系列の比べ（同じ時間の軸に 2 本）</a><a href="#p28">切り替え（同じ形の図を入れ替える）</a><a href="#p29">流れの中の「ここを直す」と拡大</a><a href="#p30">データの流れ（絵つき）</a><a href="#p31">構成図</a><a href="#p32">置き場の移り変わり</a><a href="#p33">流れと戻る道</a><a href="#p34">誰が何をするか</a><a href="#p35">変えるファイル（何を・なぜ）</a><a href="#p36">ソースの差分</a><a href="#p37">呼び出しの木</a><a href="#p38">影響の広がり</a><a href="#p39">原因をたどる</a><a href="#p40">画面の見本</a><a href="#p41">帳票のシート</a><a href="#p42">状態の移り変わり</a><a href="#p43">分かれ道</a><a href="#p44">判定の表・テストの表</a><a href="#p45">表のつながり・表の変更</a><a href="#p46">データの出どころ</a><a href="#p47">行の変化</a><a href="#p48">SQL を絵で</a><a href="#p49">本番の変更の手順</a><a href="#p50">案件の進み具合</a><a href="#p51">いつ・どの順に</a><a href="#p52">予定の帯</a><a href="#p53">決めてほしいこと</a><a href="#p54">2 つの物差しで置く</a><a href="#p55">用語の対応</a><a href="#p56">開くと出る細かいこと</a><a href="#p58">時間短縮をひと目で伝える</a><a href="#p59">減った数をひと目で</a><a href="#p60">出来事をきっかけに動く通知</a><a href="#p61">待ち時間と処理時間の切り替え</a><a href="#p62">全体の内訳を一本の帯で見る</a><a href="#p63">目標線と実績</a><a href="#p64">折れ線で推移を見る</a><a href="#p65">段階ごとの到達人数</a><a href="#p66">テスト結果と未確認の範囲</a><a href="#p67">スクリーンショットに追加位置を示す</a><a href="#p68">機能変更を画面で比べる</a><a href="#p69">テスト計画を操作順に並べる</a><a href="#p70">写真とテスト証跡を組にする</a><a href="#p71">調査結果と次の確認を分ける</a><a href="#p72">データの流れを一手ずつ追う</a><a href="#icons">絵の一覧</a></nav>
-<section class="band" id="p57"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>変更点を一つに絞った流れ</h2><p class="note">同じ注文が届いたとき、二重に登録しない仕組み。黄色の枠が変更点。</p><div class="gx"><div class="pipe focus anim" role="img" aria-label="確定時に受付番号を照合し、初回だけ保存する">
+<nav class="nav" aria-label="部品へ移動"><a href="#p59">変更点を一つに絞った流れ</a><a href="#p1">記号</a><a href="#p2">最初の大きな図</a><a href="#p3">手順の流れ</a><a href="#p4">今と直したあと・案の比べ</a><a href="#p5">左右でそろう対比</a><a href="#p6">前後の小さい絵</a><a href="#p7">やりとりの順番（シーケンス図）</a><a href="#p8">画面の部品</a><a href="#p9">場面ごとのカード</a><a href="#p10">フラグ・桁の帯</a><a href="#p11">ファイルの中身</a><a href="#p12">使う列と使わない列</a><a href="#p13">仕分け</a><a href="#p14">数の比べ</a><a href="#p15">気をつける所</a><a href="#p16">直すファイルと、ほかの作業</a><a href="#p17">確かめたこと・質問と答え</a><a href="#p18">新しく足した中身</a><a href="#p19">次にやること</a><a href="#p20">今どこの手順</a><a href="#p21">種類が見える呼びかけ</a><a href="#p22">「?」の小さい説明</a><a href="#p23">山場の区切り</a><a href="#p24">中身を見る</a><a href="#p25">共通の小さな部品</a><a href="#p26">対照表（1 行ずつ比べる）</a><a href="#p27">時系列の比べ（同じ時間の軸に 2 本）</a><a href="#p28">切り替え（同じ形の図を入れ替える）</a><a href="#p29">流れの中の「ここを直す」と拡大</a><a href="#p30">データの流れ（絵つき）</a><a href="#p31">構成図</a><a href="#p32">置き場の移り変わり</a><a href="#p33">流れと戻る道</a><a href="#p34">誰が何をするか</a><a href="#p35">変えるファイル（何を・なぜ）</a><a href="#p36">ソースの差分</a><a href="#p37">呼び出しの木</a><a href="#p38">影響の広がり</a><a href="#p39">原因をたどる</a><a href="#p40">画面の見本</a><a href="#p41">帳票のシート</a><a href="#p42">状態の移り変わり</a><a href="#p43">分かれ道</a><a href="#p44">判定の表・テストの表</a><a href="#p45">表のつながり・表の変更</a><a href="#p46">ER 図</a><a href="#p47">表の定義</a><a href="#p48">データの出どころ</a><a href="#p49">行の変化</a><a href="#p50">SQL を絵で</a><a href="#p51">本番の変更の手順</a><a href="#p52">案件の進み具合</a><a href="#p53">いつ・どの順に</a><a href="#p54">予定の帯</a><a href="#p55">決めてほしいこと</a><a href="#p56">2 つの物差しで置く</a><a href="#p57">用語の対応</a><a href="#p58">開くと出る細かいこと</a><a href="#p60">時間短縮をひと目で伝える</a><a href="#p61">減った数をひと目で</a><a href="#p62">出来事をきっかけに動く通知</a><a href="#p63">待ち時間と処理時間の切り替え</a><a href="#p64">全体の内訳を一本の帯で見る</a><a href="#p65">目標線と実績</a><a href="#p66">折れ線で推移を見る</a><a href="#p67">段階ごとの到達人数</a><a href="#p68">テスト結果と未確認の範囲</a><a href="#p69">スクリーンショットに追加位置を示す</a><a href="#p70">機能変更を画面で比べる</a><a href="#p71">テスト計画を操作順に並べる</a><a href="#p72">写真とテスト証跡を組にする</a><a href="#p73">調査結果と次の確認を分ける</a><a href="#p74">データの流れを一手ずつ追う</a><a href="#icons">絵の一覧</a></nav>
+<section class="band" id="p59"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>変更点を一つに絞った流れ</h2><p class="note">同じ注文が届いたとき、二重に登録しない仕組み。黄色の枠が変更点。</p><div class="gx"><div class="pipe focus anim" role="img" aria-label="確定時に受付番号を照合し、初回だけ保存する">
   <div class="pn c"><svg viewBox="0 0 30 30"><use href="#win"/></svg><b>注文を確定</b><span class="note">同じ注文を再送</span></div>
   <div class="pa"><b>受付番号</b><i></i><span>送信時</span></div>
   <div class="pn tgt"><svg viewBox="0 0 32 32"><use href="#branch"/></svg><b>重複を判定</b><span class="note">登録済みなら終了</span></div>
@@ -3261,7 +3568,43 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 </div>
 </div></div></section>
-<section class="band" id="p46"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>データの出どころ</h2><p class="note">画面の欄が、どの表のどの列から、何を通って出てくるか。1 行が 1 つの欄。スマホでは縦の鎖になる。</p><div class="gx"><div class="trace" role="img" aria-label="画面の出荷日は注文の表から出る。商品名は表に無く、ビューから出るので、画面の一覧に足す">
+<section class="band" id="p46"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>ER 図</h2><p class="note">表 3〜10 個のつながりを見せる。.erd の中の &lt;div&gt; が左から 1 列ずつで、その中に表のカードを置く。つながりは、子の列に data-to=&quot;行き先の表の名前&quot; …</p><div class="gx"><div class="erd" role="group" aria-label="お客様 1 人に注文が何件もつながる。注文は担当者にもつながり、担当者は空のこともある。分類は親の分類につながる">
+  <div>
+    <div class="tb"><div class="th">お客様<small>customers</small></div>
+      <div class="cl k">番号<code>id</code></div>
+      <div class="cl">名前<code>name</code></div>
+    </div>
+    <div class="tb"><div class="th">担当者<small>staff</small></div>
+      <div class="cl k">番号<code>id</code></div>
+    </div>
+  </div>
+  <div>
+    <div class="tb"><div class="th">注文<small>orders</small></div>
+      <div class="cl k">番号<code>id</code></div>
+      <div class="cl" data-to="customers">お客様<code>customer_id</code></div>
+      <div class="cl nul" data-to="staff">認めた人<code>approved_by</code></div>
+    </div>
+  </div>
+  <div>
+    <div class="tb add"><div class="th">分類<small>categories</small></div>
+      <div class="cl k">番号<code>id</code></div>
+      <div class="cl nul" data-to="categories">親の分類<code>parent_id</code></div>
+    </div>
+  </div>
+</div>
+</div></div></section>
+<section class="band" id="p47"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>表の定義</h2><p class="note">1 つの表の列を、型・空・既定・キー・意味まで見せる。欄の順は固定（列・型・空・既定・キー・意味）。無い欄は &lt;td&gt;&lt;/td&gt; のまま（「—」になる）。狭い幅では 1 列が …</p><div class="gx"><table class="coldef">
+  <caption>注文<code>orders</code></caption>
+  <thead><tr><th>列</th><th>型</th><th>空</th><th>既定</th><th>キー</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><td>id</td><td>bigint</td><td>不可</td><td></td><td>主</td><td>注文の番号</td></tr>
+    <tr class="add"><td>address_id</td><td>bigint</td><td>可</td><td></td><td>外部 addresses.id</td><td>届け先。空は会社の住所へ</td></tr>
+    <tr class="chg"><td>status</td><td><span class="delta"><s>char(1)</s><i>→</i><b>varchar(20)</b></span></td><td>不可</td><td>'new'</td><td></td><td>注文の状態</td></tr>
+    <tr class="del"><td>fax_flag</td><td>tinyint</td><td>不可</td><td>0</td><td></td><td>FAX で受けた印</td></tr>
+  </tbody>
+</table>
+</div></div></section>
+<section class="band" id="p48"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>データの出どころ</h2><p class="note">画面の欄が、どの表のどの列から、何を通って出てくるか。1 行が 1 つの欄。スマホでは縦の鎖になる。</p><div class="gx"><div class="trace" role="img" aria-label="画面の出荷日は注文の表から出る。商品名は表に無く、ビューから出るので、画面の一覧に足す">
   <div class="tr hd"><span><svg class="ic"><use href="#tbl"/></svg>表</span><span><svg class="ic"><use href="#vw"/></svg>ビュー</span><span><svg class="ic"><use href="#dw"/></svg>一覧の部品</span><span><svg class="ic"><use href="#win"/></svg>画面の欄</span></div>
   <div class="tr">
     <div class="tc"><span><svg class="ic"><use href="#tbl"/></svg>注文の表</span><code>ship_date</code></div>
@@ -3277,7 +3620,7 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 </div>
 </div></div></section>
-<section class="band" id="p47"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>行の変化</h2><p class="note">データを足す・変える・消すとき、どの行のどの値がどうなるか。件数が多いなら代表の 3〜5 行と、全部の件数（.cnt）。</p><div class="gx"><div class="scroll"><table class="dt">
+<section class="band" id="p49"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>行の変化</h2><p class="note">データを足す・変える・消すとき、どの行のどの値がどうなるか。件数が多いなら代表の 3〜5 行と、全部の件数（.cnt）。</p><div class="gx"><div class="scroll"><table class="dt">
   <thead><tr><th>注文番号</th><th>予約注文フラグ</th><th>出荷日</th><th></th></tr></thead>
   <tbody>
     <tr><td>501</td><td><span class="delta"><s>0</s><i>→</i><b>1</b></span></td><td>12/10</td><td><span class="op c">変更</span></td></tr>
@@ -3286,7 +3629,7 @@ document.addEventListener("DOMContentLoaded", () => {
   </tbody>
 </table></div>
 </div></div></section>
-<section class="band" id="p48"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>SQL を絵で</h2><p class="note">SQL を見せずに、何をするかを見せる。どの表から → 絞る → 並べる → 結果、と件数。SQL そのものは md か .more に。</p><div class="gx"><div class="qry" role="img" aria-label="注文の表と商品のビューを結び、12 月の予約注文に絞って出荷日の順に並べると 86 件">
+<section class="band" id="p50"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>SQL を絵で</h2><p class="note">SQL を見せずに、何をするかを見せる。どの表から → 絞る → 並べる → 結果、と件数。SQL そのものは md か .more に。</p><div class="gx"><div class="qry" role="img" aria-label="注文の表と商品のビューを結び、12 月の予約注文に絞って出荷日の順に並べると 86 件">
   <div class="qs"><svg viewBox="0 0 30 30" style="color:var(--ink)"><use href="#tbl"/></svg><b>どの表から</b><span class="nd">注文の表</span><span class="nd">商品のビュー</span><span class="note">商品コードで結ぶ</span><span class="cnt">1,240<small>件</small></span></div>
   <span class="ar">→</span>
   <div class="qs"><svg viewBox="0 0 40 40"><use href="#funnel"/></svg><b>絞る</b><span class="cond">出荷日が 12 月</span><span class="cond">予約注文だけ</span><span class="cnt">86<small>件</small></span></div>
@@ -3296,14 +3639,14 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="qs fin"><svg viewBox="0 0 52 66"><use href="#paper"/></svg><b>結果</b><span>注文番号・商品名・出荷日</span><span class="cnt">86<small>件</small></span></div>
 </div>
 </div></div></section>
-<section class="band" id="p49"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>本番の変更の手順</h2><p class="note">DB を変えるときは 1 文ずつ、見込みの件数と結果を見てから次へ（DB で SQL を流すのはユーザー）。戻し方を先に書く。</p><div class="gx"><ol class="run">
+<section class="band" id="p51"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>本番の変更の手順</h2><p class="note">DB を変えるときは 1 文ずつ、見込みの件数と結果を見てから次へ（DB で SQL を流すのはユーザー）。戻し方を先に書く。</p><div class="gx"><ol class="run">
   <li><span class="no">1</span><div><b>今の値を控える</b><span class="note">読むだけ。結果を保存</span></div><span class="ex">見込み<b>12 件</b></span><span class="ok">✓</span></li>
   <li class="now"><span class="no">2</span><div><b>予約注文フラグを 1 にする</b><span class="note">1 文だけ流して件数を見る</span></div><span class="ex">見込み<b>12 件</b></span><span class="ck"></span></li>
   <li><span class="no">3</span><div><b>確かめる</b><span class="note">1 と同じ SQL で見比べる</span></div><span class="ex">見込み<b>12 件</b></span><span class="ck"></span></li>
 </ol>
 <div class="undo"><span class="hz">!</span><b>戻し方</b>1 で控えた値に戻す SQL を、2 を流す前に用意する</div>
 </div></div></section>
-<section class="band" id="p50"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>案件の進み具合</h2><p class="note">段の帯。済み（.dn）・いま（.now）・待ち（.wait、誰かの返事や作業を待っている）・これから。誰の番かは .turn。</p><div class="gx"><ol class="stage">
+<section class="band" id="p52"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>案件の進み具合</h2><p class="note">段の帯。済み（.dn）・いま（.now）・待ち（.wait、誰かの返事や作業を待っている）・これから。誰の番かは .turn。</p><div class="gx"><ol class="stage">
   <li class="dn"><b>調べる</b>12/4〜12/8</li>
   <li class="dn"><b>先方に聞く</b>答え 13 件</li>
   <li class="wait"><b>最新を取り込む</b><span class="turn">あなたの番</span></li>
@@ -3311,7 +3654,7 @@ document.addEventListener("DOMContentLoaded", () => {
   <li><b>テスト</b>T1〜T13</li>
 </ol>
 </div></div></section>
-<section class="band" id="p51"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>いつ・どの順に</h2><p class="note">起きたこと・決まったことの順番。PC では横、スマホでは縦。</p><div class="gx"><ol class="time">
+<section class="band" id="p53"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>いつ・どの順に</h2><p class="note">起きたこと・決まったことの順番。PC では横、スマホでは縦。</p><div class="gx"><ol class="time">
   <li class="dn"><span class="d">12/4</span><b>依頼を受けた</b></li>
   <li class="dn"><span class="d">12/8</span><b>予約注文の依頼が増えた</b></li>
   <li class="now"><span class="d">12/9</span><b>今日</b>最新の取り込み待ち</li>
@@ -3319,7 +3662,7 @@ document.addEventListener("DOMContentLoaded", () => {
   <li><span class="d">1 月</span><b>本番へ</b></li>
 </ol>
 </div></div></section>
-<section class="band" id="p52"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>予定の帯</h2><p class="note">作業ごとの期間。--n＝列（日）の数、--t＝今日の列、帯は --s＝始まり・--e＝終わり＋1。.now いま・.plan 予定・.wait 待ち・.ms 節目。</p><div class="gx"><div class="gantt" style="--n:10;--t:3" role="img" aria-label="調べるのは済み。今日は 最新の取り込み待ち。直すのは 11〜15 日、テストは 16〜18 日、19 日が節目">
+<section class="band" id="p54"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>予定の帯</h2><p class="note">作業ごとの期間。--n＝列（日）の数、--t＝今日の列、帯は --s＝始まり・--e＝終わり＋1。.now いま・.plan 予定・.wait 待ち・.ms 節目。</p><div class="gx"><div class="gantt" style="--n:10;--t:3" role="img" aria-label="調べるのは済み。今日は 最新の取り込み待ち。直すのは 11〜15 日、テストは 16〜18 日、19 日が節目">
   <div class="gr gh"><span class="gl">12 月</span><div class="gt"><span>8</span><span>9</span><span class="td">10</span><span>11</span><span>12</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span></div></div>
   <div class="gr"><span class="gl">調べる</span><div class="gt"><i style="--s:1;--e:3"></i></div></div>
   <div class="gr"><span class="gl">最新の取り込み</span><div class="gt"><i class="wait" style="--s:3;--e:4"></i></div></div>
@@ -3327,7 +3670,7 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="gr"><span class="gl">テスト</span><div class="gt"><i class="plan" style="--s:7;--e:10"></i><i class="ms" style="--s:10"></i></div></div>
 </div>
 </div></div></section>
-<section class="band" id="p53"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>決めてほしいこと</h2><p class="note">質問 1 つに選択肢のカード。勧める方に太枠と札、選ぶとどうなるかを 1 行。答えが出たら .choose.ansd と選ばれた方に .got（ほかは薄くなる）。</p><div class="gx"><div class="choose">
+<section class="band" id="p55"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>決めてほしいこと</h2><p class="note">質問 1 つに選択肢のカード。勧める方に太枠と札、選ぶとどうなるかを 1 行。答えが出たら .choose.ansd と選ばれた方に .got（ほかは薄くなる）。</p><div class="gx"><div class="choose">
   <div class="qh"><span class="qn">Q1</span>予約注文のとき、CSV はいつ送りますか？</div>
   <div class="opts">
     <div class="opt pick"><span class="tag">勧める</span><b>A 明細の確定まで待つ</b><span class="then"><span class="ok">✓</span>前の明細は届かない</span></div>
@@ -3335,7 +3678,7 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 </div>
 </div></div></section>
-<section class="band" id="p54"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>2 つの物差しで置く</h2><p class="note">何から手を付けるか。縦＝効き目、横＝手間（物差しは中身に合わせて替える）。勧める枠に .pick。</p><div class="gx"><div class="quad" role="img" aria-label="効き目が大きく手間の小さい予約注文の確定を先にやる">
+<section class="band" id="p56"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>2 つの物差しで置く</h2><p class="note">何から手を付けるか。縦＝効き目、横＝手間（物差しは中身に合わせて替える）。勧める枠に .pick。</p><div class="gx"><div class="quad" role="img" aria-label="効き目が大きく手間の小さい予約注文の確定を先にやる">
   <div class="ya"><span>大</span><span class="t">効き目</span><span>小</span></div>
   <div class="qd pick"><b>先にやる</b><span class="nd">予約注文の確定</span></div>
   <div class="qd"><b>計画してやる</b><span class="nd">取消の CSV</span></div>
@@ -3344,17 +3687,17 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="xa"><span>手間 小</span><span>大</span></div>
 </div>
 </div></div></section>
-<section class="band" id="p55"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>用語の対応</h2><p class="note">画面の言葉と、中の名前（関数・列）の対応。本文では画面の言葉だけを使い、中の名前はここにまとめる。</p><div class="gx"><dl class="gloss">
+<section class="band" id="p57"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>用語の対応</h2><p class="note">画面の言葉と、中の名前（関数・列）の対応。本文では画面の言葉だけを使い、中の名前はここにまとめる。</p><div class="gx"><dl class="gloss">
   <div><dt>出荷日</dt><dd><code class="p">ship_date</code><span class="note">注文の表の列</span></dd></div>
   <div><dt>CSV 作成</dt><dd><code class="p">on_make_csv</code><span class="note">注文入力のボタン</span></dd></div>
 </dl>
 </div></div></section>
-<section class="band" id="p56"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>開くと出る細かいこと</h2><p class="note">根拠の行番号・SQL・長い一覧など、見たい人だけが開くもの。結論や決めてほしいことは入れない（閉じたままでも話が通じるように）。</p><div class="gx"><details class="more"><summary>根拠（ソースの行）</summary><div>
+<section class="band" id="p58"><div class="in"><span class="tag">開発の説明に使う部品</span><h2>開くと出る細かいこと</h2><p class="note">根拠の行番号・SQL・長い一覧など、見たい人だけが開くもの。結論や決めてほしいことは入れない（閉じたままでも話が通じるように）。</p><div class="gx"><details class="more"><summary>根拠（ソースの行）</summary><div>
   <span><code class="p">order_form.js</code> 1204〜1230 行: 確定のたびに CSV を作る</span>
   <span><code class="p">make_csv.js</code> 88 行: 梱包の明細の表を読む</span>
 </div></details>
 </div></div></section>
-<section class="band" id="p58"><div class="in"><span class="tag">数値と検証の部品</span><h2>時間短縮をひと目で伝える</h2><p class="note">変更前 → 変更後を同じ単位で。絵は何がどこへ届くかを示す。題材が違えば右の SVG を差し替える。</p><div class="gx"><figure class="z-impact">
+<section class="band" id="p60"><div class="in"><span class="tag">数値と検証の部品</span><h2>時間短縮をひと目で伝える</h2><p class="note">変更前 → 変更後を同じ単位で。絵は何がどこへ届くかを示す。題材が違えば右の SVG を差し替える。</p><div class="gx"><figure class="z-impact">
   <figcaption>
     <b>出荷確定からメール送信まで</b>
     <div class="z-amount" aria-label="30分から2分に短縮">
@@ -3389,7 +3732,7 @@ document.addEventListener("DOMContentLoaded", () => {
   </svg>
 </figure>
 </div></div></section>
-<section class="band" id="p59"><div class="in"><span class="tag">数値と検証の部品</span><h2>減った数をひと目で</h2><p class="note">AI が読む量・扱う件数が減った時。厚い束を抱えて前が見えない AI → 軽く持って笑う AI と、特大の後の数字。厚みは --to / --from の比で自動で決まる。</p><div class="gx"><div class="band peak">
+<section class="band" id="p61"><div class="in"><span class="tag">数値と検証の部品</span><h2>減った数をひと目で</h2><p class="note">AI が読む量・扱う件数が減った時。厚い束を抱えて前が見えない AI → 軽く持って笑う AI と、特大の後の数字。厚みは --to / --from の比で自動で決まる。</p><div class="gx"><div class="band peak">
   <div class="in">
     <h3>AI が読む説明書は、3 分の 1</h3>
     <figure class="z-less" style="--from:90;--to:30">
@@ -3409,7 +3752,7 @@ document.addEventListener("DOMContentLoaded", () => {
   <p class="note zl-key"><span><i></i>要る頁</span><span><i></i>要らない頁</span><span>厚みは実際の比。濃淡は様子の絵</span></p>
 </figure>
 </div></div></section>
-<section class="band" id="p60"><div class="in"><span class="tag">数値と検証の部品</span><h2>出来事をきっかけに動く通知</h2><p class="note">何を受け取って何を渡すか、矢印を一つずつ追う。開始と終了の時刻を明記する。到着を測れない場合は送信までと書く。</p><div class="gx"><div class="pipe focus anim z-route" role="img" aria-label="出荷確定と同時に通知を登録し、2分後にメールを送信">
+<section class="band" id="p62"><div class="in"><span class="tag">数値と検証の部品</span><h2>出来事をきっかけに動く通知</h2><p class="note">何を受け取って何を渡すか、矢印を一つずつ追う。開始と終了の時刻を明記する。到着を測れない場合は送信までと書く。</p><div class="gx"><div class="pipe focus anim z-route" role="img" aria-label="出荷確定と同時に通知を登録し、2分後にメールを送信">
   <div class="pn"><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#truck"/></svg><b>出荷を確定</b><span class="note">10:00</span></div>
   <div class="pa"><b>出荷番号</b><i></i><span>確定時</span></div>
   <div class="pn"><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#bell"/></svg><b>通知を登録</b><span class="note">10:00</span></div>
@@ -3417,7 +3760,7 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="pn"><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#mail"/></svg><b>メールを送信</b><span class="note">10:02</span></div>
 </div>
 </div></div></section>
-<section class="band" id="p61"><div class="in"><span class="tag">数値と検証の部品</span><h2>待ち時間と処理時間の切り替え</h2><p class="note">総時間を共通の目盛りで比較。斜線が待ち時間、実線が処理時間。複数配置ではラジオの name を組ごとに変える。</p><div class="gx"><fieldset class="z-times">
+<section class="band" id="p63"><div class="in"><span class="tag">数値と検証の部品</span><h2>待ち時間と処理時間の切り替え</h2><p class="note">総時間を共通の目盛りで比較。斜線が待ち時間、実線が処理時間。複数配置ではラジオの name を組ごとに変える。</p><div class="gx"><fieldset class="z-times">
   <legend>出荷を10:00に確定した場合</legend>
   <div class="z-pick">
     <label><input type="radio" name="elapsed" class="z-before">変更前</label>
@@ -3436,18 +3779,18 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 </fieldset>
 </div></div></section>
-<section class="band" id="p62"><div class="in"><span class="tag">数値と検証の部品</span><h2>全体の内訳を一本の帯で見る</h2><p class="note">同じ母集団の重複しない区分だけを並べる。合計は100%。色だけに頼らず凡例に件数と分母を書く。</p><div class="gx"><figure class="z-portion">
+<section class="band" id="p64"><div class="in"><span class="tag">数値と検証の部品</span><h2>全体の内訳を一本の帯で見る</h2><p class="note">同じ母集団の重複しない区分だけを並べる。合計は100%。色だけに頼らず凡例に件数と分母を書く。</p><div class="gx"><figure class="z-portion">
   <div class="z-strip" aria-hidden="true"><i style="--size:70%"></i><i style="--size:20%"></i><i style="--size:10%"></i></div>
   <figcaption><b>配送 70件</b><b>決済 20件</b><b>その他 10件</b><span>問い合わせ全100件</span></figcaption>
 </figure>
 </div></div></section>
-<section class="band" id="p63"><div class="in"><span class="tag">数値と検証の部品</span><h2>目標線と実績</h2><p class="note">棒は実績、縦線は目標。左端をゼロとし、上限に対する割合を --value と --goal に入れる。</p><div class="gx"><figure class="z-goal">
+<section class="band" id="p65"><div class="in"><span class="tag">数値と検証の部品</span><h2>目標線と実績</h2><p class="note">棒は実績、縦線は目標。左端をゼロとし、上限に対する割合を --value と --goal に入れる。</p><div class="gx"><figure class="z-goal">
   <figcaption><b>今月の完了率 85%</b><span>目標 90% まであと5ポイント</span></figcaption>
   <div class="z-meter" style="--value:85%;--goal:90%" aria-hidden="true"></div>
   <div class="note"><span>0%</span><span>100%</span></div>
 </figure>
 </div></div></section>
-<section class="band" id="p64"><div class="in"><span class="tag">数値と検証の部品</span><h2>折れ線で推移を見る</h2><p class="note">等間隔の時点を左から並べ、各点の値を下に置く。縦軸は 0〜40 件、y = 160 − 件数 × 3.5。欠測を線でつながない。</p><div class="gx"><figure class="z-trend">
+<section class="band" id="p66"><div class="in"><span class="tag">数値と検証の部品</span><h2>折れ線で推移を見る</h2><p class="note">等間隔の時点を左から並べ、各点の値を下に置く。縦軸は 0〜40 件、y = 160 − 件数 × 3.5。欠測を線でつながない。</p><div class="gx"><figure class="z-trend">
   <svg viewBox="0 0 600 174" role="img" aria-label="問い合わせ件数は月曜32件から金曜12件へ減少">
     <path d="M60 20H540M60 90H540M60 160H540" stroke="var(--line)" stroke-width="2"/>
     <path d="M60 48 180 76 300 62 420 104 540 118V160H60Z" fill="var(--ct)"/>
@@ -3459,20 +3802,20 @@ document.addEventListener("DOMContentLoaded", () => {
   <figcaption><span>月<b>32件</b></span><span>火<b>24件</b></span><span>水<b>28件</b></span><span>木<b>16件</b></span><span>金<b>12件</b></span></figcaption>
 </figure>
 </div></div></section>
-<section class="band" id="p65"><div class="in"><span class="tag">数値と検証の部品</span><h2>段階ごとの到達人数</h2><p class="note">同じ集団を追える場合に使う。最初の人数を100%とし、途中から分母を変えない。</p><div class="gx"><div class="z-funnel" role="group" aria-label="商品を見た200人のうち30人が購入">
+<section class="band" id="p67"><div class="in"><span class="tag">数値と検証の部品</span><h2>段階ごとの到達人数</h2><p class="note">同じ集団を追える場合に使う。最初の人数を100%とし、途中から分母を変えない。</p><div class="gx"><div class="z-funnel" role="group" aria-label="商品を見た200人のうち30人が購入">
   <div><b>商品を閲覧</b><i style="--size:100%"></i><strong>200人</strong></div>
   <div><b>カートへ</b><i style="--size:45%"></i><strong>90人</strong></div>
   <div><b>購入手続き</b><i style="--size:25%"></i><strong>50人</strong></div>
   <div><b>購入完了</b><i style="--size:15%"></i><strong>30人</strong></div>
 </div>
 </div></div></section>
-<section class="band" id="p66"><div class="in"><span class="tag">数値と検証の部品</span><h2>テスト結果と未確認の範囲</h2><p class="note">ケースごとに期待値・観測結果・状態を併記。未確認を合格数に含めない。画像がある場合は report.md に従う。</p><div class="gx"><div class="z-results">
+<section class="band" id="p68"><div class="in"><span class="tag">数値と検証の部品</span><h2>テスト結果と未確認の範囲</h2><p class="note">ケースごとに期待値・観測結果・状態を併記。未確認を合格数に含めない。画像がある場合は report.md に従う。</p><div class="gx"><div class="z-results">
   <div><svg aria-hidden="true"><use href="#mail"/></svg><b>通常の出荷</b><span class="note">期待 1通 ／ 実際 1通</span><strong>✓ 合格</strong></div>
   <div><svg aria-hidden="true"><use href="#sync"/></svg><b>同じ出荷を再登録</b><span class="note">期待 追加なし ／ 実際 追加なし</span><strong>✓ 合格</strong></div>
   <div class="z-open"><svg aria-hidden="true"><use href="#phone"/></svg><b>端末での受信</b><span class="note">期待 1通 ／ 実機の記録なし</span><strong>未確認</strong></div>
 </div>
 </div></div></section>
-<section class="band" id="p67"><div class="in"><span class="tag">画面と検証の部品</span><h2>スクリーンショットに追加位置を示す</h2><p class="note">番号を振り、枠の外に「何を・何のために」を一行。写真・画面に重ねる枠の座標は左、上、幅、高さの順で画像全体の百分率。複数なら番号と説明を対にする。</p><div class="gx"><figure class="z-screen">
+<section class="band" id="p69"><div class="in"><span class="tag">画面と検証の部品</span><h2>スクリーンショットに追加位置を示す</h2><p class="note">番号を振り、枠の外に「何を・何のために」を一行。写真・画面に重ねる枠の座標は左、上、幅、高さの順で画像全体の百分率。複数なら番号と説明を対にする。</p><div class="gx"><figure class="z-screen">
   <div class="z-shot">
     <div class="z-mock" role="img" aria-label="注文一覧の右上に空きがある略図"><b>注文一覧</b></div>
     <span class="z-pin" aria-hidden="true" style="--x:69%;--ypos:6%;--w:29%;--h:27%"><b>1</b></span>
@@ -3480,7 +3823,7 @@ document.addEventListener("DOMContentLoaded", () => {
   <figcaption><b>1　追加案</b>　発送待ちを探せるよう、一覧の右上にスイッチを置く。</figcaption>
 </figure>
 </div></div></section>
-<section class="band" id="p68"><div class="in"><span class="tag">画面と検証の部品</span><h2>機能変更を画面で比べる</h2><p class="note">左右の縮尺とデータをそろえる。未実装のモックは「提案」、実装を撮影した場合は「変更後」と表記。スマホでは上から順に読む。</p><div class="gx"><div class="z-pair">
+<section class="band" id="p70"><div class="in"><span class="tag">画面と検証の部品</span><h2>機能変更を画面で比べる</h2><p class="note">左右の縮尺とデータをそろえる。未実装のモックは「提案」、実装を撮影した場合は「変更後」と表記。スマホでは上から順に読む。</p><div class="gx"><div class="z-pair">
   <figure><figcaption><b>変更前</b>全件から目で探す</figcaption>
     <div class="z-shot"><div class="z-mock" role="img" aria-label="絞り込みのない略図"><b>注文一覧</b></div></div>
   </figure>
@@ -3489,13 +3832,13 @@ document.addEventListener("DOMContentLoaded", () => {
   </figure>
 </div>
 </div></div></section>
-<section class="band" id="p69"><div class="in"><span class="tag">画面と検証の部品</span><h2>テスト計画を操作順に並べる</h2><p class="note">未実施のテストは条件・操作・期待結果まで。実施後も同じケース番号で照合する。</p><div class="gx"><ol class="z-steps" aria-label="T03 テスト計画・未実施">
+<section class="band" id="p71"><div class="in"><span class="tag">画面と検証の部品</span><h2>テスト計画を操作順に並べる</h2><p class="note">未実施のテストは条件・操作・期待結果まで。実施後も同じケース番号で照合する。</p><div class="gx"><ol class="z-steps" aria-label="T03 テスト計画・未実施">
   <li><b>条件</b>全件が発送済み</li>
   <li><b>操作</b>「未発送のみ」をオン</li>
   <li><b>期待結果</b>0件と表示し、解除できる</li>
 </ol>
 </div></div></section>
-<section class="band" id="p70"><div class="in"><span class="tag">画面と検証の部品</span><h2>写真とテスト証跡を組にする</h2><p class="note">ケースごとに環境、日時、操作、期待、実際、判定と画像を対応させる。写真なら機種・向き、同じ画面の連続操作なら撮影順も添える。</p><div class="gx"><figure class="z-proof">
+<section class="band" id="p72"><div class="in"><span class="tag">画面と検証の部品</span><h2>写真とテスト証跡を組にする</h2><p class="note">ケースごとに環境、日時、操作、期待、実際、判定と画像を対応させる。写真なら機種・向き、同じ画面の連続操作なら撮影順も添える。</p><div class="gx"><figure class="z-proof">
   <figcaption>
     <strong>T01　絞り込み</strong>
     <span class="note">略図による記入例</span>
@@ -3507,13 +3850,13 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="z-shot"><div class="z-mock" role="img" aria-label="未発送の2件を示す略図"><b>注文一覧　2件</b><span>未発送のみ</span></div></div>
 </figure>
 </div></div></section>
-<section class="band" id="p71"><div class="in"><span class="tag">画面と検証の部品</span><h2>調査結果と次の確認を分ける</h2><p class="note">判断の根拠に番号を付ける。未確認の範囲や仮説も明示する。原因が不明なら推測で埋めない。</p><div class="gx"><div class="z-findings">
+<section class="band" id="p73"><div class="in"><span class="tag">画面と検証の部品</span><h2>調査結果と次の確認を分ける</h2><p class="note">判断の根拠に番号を付ける。未確認の範囲や仮説も明示する。原因が不明なら推測で埋めない。</p><div class="gx"><div class="z-findings">
   <div><b>確認済み</b>T01・T02 で表示は4件 → 2件 → 4件。</div>
   <div><b>未確認</b>未発送が0件のときの表示。</div>
   <div><b>次の確認</b>T03 で0件から全件に戻せるか試す。</div>
 </div>
 </div></div></section>
-<section class="band" id="p72"><div class="in"><span class="tag">画面と検証の部品</span><h2>データの流れを一手ずつ追う</h2><p class="note">各矢印に渡すものと処理名を付ける。再生中は送る側と受ける側を囲み、今の経路を下に表示。静止時にも全手順が読める。逆向きなら pa に back を付ける。</p><div class="gx"><div class="pipe focus anim z-route z-transfer">
+<section class="band" id="p74"><div class="in"><span class="tag">画面と検証の部品</span><h2>データの流れを一手ずつ追う</h2><p class="note">各矢印に渡すものと処理名を付ける。再生中は送る側と受ける側を囲み、今の経路を下に表示。静止時にも全手順が読める。逆向きなら pa に back を付ける。</p><div class="gx"><div class="pipe focus anim z-route z-transfer">
   <div class="pn"><svg viewBox="0 0 30 30" aria-hidden="true"><use href="#tbl"/></svg><b>注文一覧</b><span class="note">全4件</span></div>
   <div class="pa"><b>注文4件</b><i></i><span>状態を確認</span></div>
   <div class="pn"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#zoom"/></svg><b>絞り込み</b><span class="note">発送済みを除く</span></div>

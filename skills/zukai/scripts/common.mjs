@@ -46,7 +46,7 @@ export function cli(url, strings, flags, run) {
     const { values, positionals } = parseArgs({ options, allowPositionals: true })
     run(positionals, values)
   } catch (error) {
-    console.error(error.message)
+    console.error(error.code === 'EEXIST' ? '同じ名前の file が既に在ります（上書きしません）: ' + error.path : error.message)
     process.exitCode = error.code === 'EEXIST' || error instanceof TypeError ? 2 : 1
   }
 }

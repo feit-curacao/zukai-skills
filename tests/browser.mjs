@@ -841,3 +841,19 @@ function leftPixel(file, y) {
   }
   return px
 }
+
+// 済んだ後の対比の空きの言い方と、schema つき・空白入りの表名の線
+const done = read(base).split('<header')[0].replace(/〈[^〉]+〉/g, '例') + `<main>
+<div class="mirror" data-was="今まで" data-now="今" role="group" aria-label="項目が入れ替わった"><ul><li class="del"><b>FAX 番号</b></li><li class="add"><b>メール</b></li></ul></div>
+<div class="erd" role="group" aria-label="表のつながり">
+<div><div class="tb"><div class="th">注文<small>dbo.orders</small></div><div class="cl k">番号<code>id</code></div></div></div>
+<div><div class="tb"><div class="th">明細<small>order items</small></div><div class="cl k">番号<code>id</code></div><div class="cl" data-to="dbo.orders">注文<code>order_id</code></div></div></div>
+<div><div class="tb"><div class="th">出荷<small>shipments</small></div><div class="cl" data-to="order items.id">明細<code>item_id</code></div></div></div>
+</div></main></body></html>`
+withBrowser(null, ({ run }) => {
+  const dom = run(done, ['--window-size=1280,900', '--dump-dom'])
+  assert.deepEqual(Array.from(dom.matchAll(/class="mr-gap"><i[^>]*>[^<]*<\/i><span[^>]*>([^<]*)</g), m => m[1]).sort(), ['なくした', '無かった'])
+  assert.doesNotMatch(dom, /data-rl-miss="/)
+  assert.equal(dom.match(/class="cl erd-drawn"/g)?.length, 2)
+  console.log('済んだ対比の空きと、schema つきの表の線 OK')
+})

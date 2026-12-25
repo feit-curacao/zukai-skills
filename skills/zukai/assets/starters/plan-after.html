@@ -1,0 +1,55 @@
+<!-- 段の状態: 済み=dn、今=now、返事待ち=wait、これからは class なし。字と一緒に直す。済んだ段と人の出番が無い段は turn の span を消し、待つ段には足す -->
+<!-- 主役 -->
+<ol class="phase">
+  <li class="dn"><span class="no">1</span><b>〈段 1 の名前〉</b><span class="note">出来た: 〈証拠を一言〉</span></li>
+  <li class="dn"><span class="no">2</span><b>〈段 2 の名前〉</b><span class="note">〈出来た事。計画と違う所は「計画と違う: …」〉</span></li>
+  <!-- 段が 2 つなら下の 1 行を消す。増やす時は行を写す -->
+  <li class="now"><span class="no">3</span><b>〈段 3 の名前〉</b><span class="note">〈残り。何が出来たら終わりか〉</span></li>
+</ol>
+<!-- /主役 -->
+
+<nav class="nav" aria-label="ページ内の移動">
+  <a href="#gap">違い</a><a href="#proof">根拠</a><a href="#next">次</a>
+</nav>
+
+<section class="band" id="gap">
+  <div class="in">
+    <h2>〈計画どおりか、どこが違ったかを一文で〉</h2>
+    <div class="two kinds">
+      <div class="panel"><b class="kh"><i aria-hidden="true">≠</i>計画と違う</b><span>〈変えた段・順・範囲と理由。無ければ「なし」〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">＝</i>そのままにした物</b><span>〈変えないと決めた物が変わっていないか〉</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="proof">
+  <div class="in">
+    <h2>〈何〉を確かめて、〈結果を一言〉</h2>
+    <!-- 合わなかった行は class="ok" と ✓ を、class="ng" と ✕ に替える -->
+    <div class="checks">
+      <div class="chk"><span class="ok">✓</span><span>〈確かめた事〉 <code class="p">〈実際の出力・値・件数〉</code></span></div>
+      <div class="chk"><span class="ok">✓</span><span>〈確かめた事〉 <code class="p">〈実際の出力・値・件数〉</code></span></div>
+      <!-- 失敗や飛ばした物が無ければ、次の行を消す -->
+      <div class="chk"><span class="ng">✕</span>失敗・飛ばした: 〈何を、なぜ〉</div>
+    </div>
+    <div class="two kinds">
+      <div class="panel"><b class="kh"><i aria-hidden="true">…</i>確かめていない事</b><span>〈まだ確かめていない事と理由。無ければ「なし」〉</span></div>
+      <div class="panel"><b class="kh"><i aria-hidden="true">→</i>触った所</b><span>〈変えた物・読んだ物。触らないと決めた所はそのままか〉</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="next">
+  <div class="in">
+    <h2>〈残りと次にする事を一文で〉</h2>
+    <!-- 人にしてもらう事が無ければ、この呼びかけを消す -->
+    <div class="call q"><p class="kind"><i aria-hidden="true">?</i><b>QUESTION</b><span>あなたの番</span></p>
+      <div class="say"><b>〈あなたにしてほしい事を 1 文で〉</b><span class="note">〈すると何が進むか〉</span></div></div>
+    <div class="call nx"><p class="kind"><i aria-hidden="true">→</i><b>NEXT</b><span>次にやる事</span></p>
+      <div class="say"><b>〈残りの作業と、次にする事。無ければ「残りはなし」〉</b><span class="note">〈いつ・何のあと〉</span></div></div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="in foot"><p>〈何を見て書いたか、対象の版、日時〉</p></div>
+</footer>
